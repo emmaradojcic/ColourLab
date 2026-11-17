@@ -8,8 +8,11 @@ extends XRToolsInteractableAreaButton
 # The words shown above the button.
 @export var label_text: String = "Button"
 
-# The colour of the round part you press.
+# The colour of the part you press.
 @export var button_colour: Color = Color(0.85, 0.2, 0.2)
+
+# The shape of the part you press, so different buttons are easy to tell apart.
+@export_enum("round", "square") var button_shape: String = "round"
 
 
 func _ready():
@@ -22,3 +25,9 @@ func _ready():
 	var material = top.mesh.material.duplicate()
 	material.albedo_color = button_colour
 	top.material_override = material
+
+	# Swap the round top for a square block if asked.
+	if button_shape == "square":
+		var box = BoxMesh.new()
+		box.size = Vector3(0.06, 0.02, 0.06)
+		top.mesh = box
