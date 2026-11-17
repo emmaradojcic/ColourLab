@@ -16,6 +16,7 @@ var target_colour: Color
 @onready var name_label = $NameLabel
 @onready var result_label = $ResultLabel
 @onready var hint_label = $HintLabel
+@onready var level_label = $LevelLabel
 
 # Our own copy of the swatch material, so we can change its colour.
 var swatch_material
@@ -48,3 +49,8 @@ func show_result(text):
 # Show a tip under the score, e.g. "Try adding more yellow."
 func show_hint(text):
 	hint_label.text = text
+
+
+# Show which level we are on, at the top of the sign.
+func show_level(text):
+	level_label.text = text

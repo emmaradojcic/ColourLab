@@ -1,19 +1,91 @@
 extends Node
 
-# Runs the game: checks the player's mix against the target.
-# Later this will also move between levels.
+# Runs the game: checks the player's mix against the target,
+# and moves on to the next colour and the next level.
 
 # The scene's bowl and target sign. Set these in the Inspector.
 @export var bowl: Bowl
 @export var target_display: TargetDisplay
 
-# The colours the player has orbs for. Hints only suggest these.
-const ORB_COLOURS = ["cyan", "magenta", "yellow"]
+# The score you need to move on to the next colour.
+@export var pass_score: int = 90
+
+# How many seconds to wait after a pass before the next colour.
+@export var next_wait: float = 2.0
+
+# Every level, in order. Each target is a recipe:
+# how many parts of each colour it takes to make it.
+const LEVELS = [
+	{
+		"title": "Level 1: Paint primaries",
+		"targets": [
+			{"name": "Green", "amounts": {"cyan": 1, "yellow": 1}},
+			{"name": "Red", "amounts": {"magenta": 1, "yellow": 1}},
+			{"name": "Blue", "amounts": {"cyan": 1, "magenta": 1}},
+		],
+	},
+	{
+		"title": "Level 2: Amounts",
+		"targets": [
+			{"name": "Orange", "amounts": {"yellow": 2, "magenta": 1}},
+			{"name": "Redder orange", "amounts": {"yellow": 3, "magenta": 2}},
+		],
+	},
+]
+
+# Which level and which target in that level we are on (counting from 0).
+var level_index = 0
+var target_index = 0
+
+# True while waiting to show the next colour, so Done is ignored.
+var moving_on = false
+
+# True once every level is finished.
+var finished = false
+
+
+func _ready():
+	show_current_target()
+
+
+# Put the current level's current target on the sign.
+func show_current_target():
+	var level = LEVELS[level_index]
+	var target = level["targets"][target_index]
+	target_display.show_target(target["name"], target["amounts"])
+	# e.g. "Level 1: Paint primaries  (2/3)"
+	var counter = "  (" + str(target_index + 1) + "/" + str(level["targets"].size()) + ")"
+	target_display.show_level(level["title"] + counter)
 
 
 # Called by the Done button's signal (connected in main.tscn).
 func _on_done_button_pressed(_button):
+	if moving_on or finished:
+		return
 	check_mix()
+
+
+# Wait a moment, then empty the bowl and show the next target.
+# Moves to the next level when this level's targets are all done.
+func next_target():
+	moving_on = true
+	await get_tree().create_timer(next_wait).timeout
+	moving_on = false
+
+	bowl.empty()
+	target_index += 1
+	if target_index >= LEVELS[level_index]["targets"].size():
+		level_index += 1
+		target_index = 0
+
+	if level_index >= LEVELS.size():
+		finished = true
+		target_display.show_level("All levels done!")
+		target_display.show_result("You finished every level!")
+		target_display.show_hint("")
+		return
+
+	show_current_target()
 
 
 # Compare the bowl with the target and show a score.
@@ -26,7 +98,12 @@ func check_mix():
 	var score = ColourMixer.score(bowl.get_colour(), target_display.target_colour)
 	print("Score: ", score)
 	target_display.show_result(str(score) + "%  " + get_message(score))
-	target_display.show_hint(get_hint(score))
+
+	if score >= pass_score:
+		target_display.show_hint("Well done! Next colour coming up...")
+		next_target()
+	else:
+		target_display.show_hint(get_hint(score))
 
 
 # A tip that points the player towards the target colour.
@@ -42,22 +119,41 @@ func get_hint(score):
 		if target_amounts.get(colour_name, 0) == 0:
 			return "There's no " + colour_name + " in this colour. Empty the bowl and start again."
 
-	# Pretend to add one more orb of each colour, and see which
-	# one would get closest to the target.
-	var best_colour = ""
-	var best_score = score
-	for colour_name in ORB_COLOURS:
-		var test_amounts = bowl.amounts.duplicate()
-		test_amounts[colour_name] = test_amounts.get(colour_name, 0) + 1
-		var test_score = ColourMixer.score(ColourMixer.mix_paint(test_amounts), target_display.target_colour)
-		if test_score > best_score:
-			best_score = test_score
-			best_colour = colour_name
+	# Compare what share of the bowl each colour makes up with its
+	# share of the target. 2 yellow + 1 magenta is 1/3 magenta, but
+	# 3 yellow + 2 magenta is 2/5 magenta, so the bowl needs more magenta.
+	var bowl_parts = count_parts(bowl.amounts)
+	var target_parts = count_parts(target_amounts)
 
-	# No single orb helps, so too much has gone in.
-	if best_colour == "":
-		return "Too much in there! Empty the bowl and try again."
-	return "Try adding more " + best_colour + "."
+	var short_colour = ""   # the colour the bowl needs more of
+	var over_colour = ""    # the colour the bowl has too much of
+	var biggest_short = 0.0
+	var biggest_over = 0.0
+
+	for colour_name in target_amounts:
+		var bowl_share = bowl.amounts.get(colour_name, 0) / float(bowl_parts)
+		var target_share = target_amounts[colour_name] / float(target_parts)
+		var gap = target_share - bowl_share
+		if gap > biggest_short:
+			biggest_short = gap
+			short_colour = colour_name
+		if -gap > biggest_over:
+			biggest_over = -gap
+			over_colour = colour_name
+
+	if short_colour == "":
+		return ""
+	if over_colour == "":
+		return "Try adding more " + short_colour + "."
+	return "A bit too " + over_colour + ". Try adding more " + short_colour + "."
+
+
+# How many orbs are in a recipe altogether, e.g. {"yellow": 3, "magenta": 2} is 5.
+func count_parts(amounts):
+	var total = 0
+	for colour_name in amounts:
+		total += amounts[colour_name]
+	return total
 
 
 # A short message to go with the score.
