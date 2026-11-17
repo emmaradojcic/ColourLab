@@ -16,6 +16,15 @@ func _ready():
 	check("just cyan = cyan", {"cyan": 3}, Color(0, 1, 1))
 	check("empty bowl = white", {}, Color(1, 1, 1))
 
+	print("--- Light mixing tests ---")
+	check_light("red + green = yellow", {"red": 1, "green": 1}, Color(1, 1, 0))
+	check_light("green + blue = cyan", {"green": 1, "blue": 1}, Color(0, 1, 1))
+	check_light("red + blue = magenta", {"red": 1, "blue": 1}, Color(1, 0, 1))
+	check_light("all three = white", {"red": 1, "green": 1, "blue": 1}, Color(1, 1, 1))
+	check_light("2 red + 1 green = orange", {"red": 2, "green": 1}, Color(1, 0.5, 0))
+	check_light("just blue = blue", {"blue": 2}, Color(0, 0, 1))
+	check_light("no light = black", {}, Color(0, 0, 0))
+
 	print("--- Score tests ---")
 	check_score("same colour = 100", Color(0, 1, 0), Color(0, 1, 0), 100)
 	check_score("black vs white = 0", Color(0, 0, 0), Color(1, 1, 1), 0)
@@ -29,6 +38,15 @@ func _ready():
 # Mix the amounts and say PASS or FAIL.
 func check(test_name, amounts, expected):
 	var result = ColourMixer.mix_paint(amounts)
+	if result.is_equal_approx(expected):
+		print("PASS  ", test_name)
+	else:
+		print("FAIL  ", test_name, "  got ", result, " expected ", expected)
+
+
+# Mix the amounts as light and say PASS or FAIL.
+func check_light(test_name, amounts, expected):
+	var result = ColourMixer.mix_light(amounts)
 	if result.is_equal_approx(expected):
 		print("PASS  ", test_name)
 	else:

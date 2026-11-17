@@ -9,6 +9,9 @@ extends Node3D
 # The recipe for the target, in the same form as the bowl's amounts.
 @export var target_amounts: Dictionary = {"cyan": 1, "yellow": 1}
 
+# Whether the target is made with "paint" or "light".
+var target_mode = "paint"
+
 # The actual colour, worked out from the recipe.
 var target_colour: Color
 
@@ -29,11 +32,12 @@ func _ready():
 
 
 # Show a new target colour on the sign.
-func show_target(new_name, new_amounts):
+func show_target(new_name, new_amounts, new_mode = "paint"):
 	target_name = new_name
 	target_amounts = new_amounts
+	target_mode = new_mode
 	# Use the same maths as the bowl, so the target is always possible.
-	target_colour = ColourMixer.mix_paint(target_amounts)
+	target_colour = ColourMixer.mix(target_amounts, target_mode)
 	swatch_material.albedo_color = target_colour
 	name_label.text = target_name
 	# A new target means the old result and hint no longer apply.

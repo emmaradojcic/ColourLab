@@ -7,17 +7,27 @@ extends Node
 @export var bowl: Bowl
 @export var target_display: TargetDisplay
 
+# The orbs on the rack, left to right. They change colour with the mode.
+@export var orbs: Array[Orb]
+
 # The score you need to move on to the next colour.
 @export var pass_score: int = 90
 
 # How many seconds to wait after a pass before the next colour.
 @export var next_wait: float = 2.0
 
-# Every level, in order. Each target is a recipe:
-# how many parts of each colour it takes to make it.
+# The orb colours for each mode, left to right on the rack.
+const ORB_COLOURS = {
+	"paint": ["cyan", "magenta", "yellow"],
+	"light": ["red", "green", "blue"],
+}
+
+# Every level, in order. "mode" says whether it uses paint or light.
+# Each target is a recipe: how many parts of each colour make it.
 const LEVELS = [
 	{
 		"title": "Level 1: Paint primaries",
+		"mode": "paint",
 		"targets": [
 			{"name": "Green", "amounts": {"cyan": 1, "yellow": 1}},
 			{"name": "Red", "amounts": {"magenta": 1, "yellow": 1}},
@@ -26,9 +36,20 @@ const LEVELS = [
 	},
 	{
 		"title": "Level 2: Amounts",
+		"mode": "paint",
 		"targets": [
 			{"name": "Orange", "amounts": {"yellow": 2, "magenta": 1}},
 			{"name": "Redder orange", "amounts": {"yellow": 3, "magenta": 2}},
+		],
+	},
+	{
+		"title": "Level 3: Light primaries",
+		"mode": "light",
+		"targets": [
+			{"name": "Yellow", "amounts": {"red": 1, "green": 1}},
+			{"name": "Cyan", "amounts": {"green": 1, "blue": 1}},
+			{"name": "Magenta", "amounts": {"red": 1, "blue": 1}},
+			{"name": "White", "amounts": {"red": 1, "green": 1, "blue": 1}},
 		],
 	},
 ]
@@ -52,10 +73,21 @@ func _ready():
 func show_current_target():
 	var level = LEVELS[level_index]
 	var target = level["targets"][target_index]
-	target_display.show_target(target["name"], target["amounts"])
+	# Switch the bowl and orbs over if this level uses different rules.
+	if bowl.mode != level["mode"]:
+		set_mode(level["mode"])
+	target_display.show_target(target["name"], target["amounts"], level["mode"])
 	# e.g. "Level 1: Paint primaries  (2/3)"
 	var counter = "  (" + str(target_index + 1) + "/" + str(level["targets"].size()) + ")"
 	target_display.show_level(level["title"] + counter)
+
+
+# Change the bowl's rules and swap the orbs to that mode's colours.
+func set_mode(new_mode):
+	bowl.set_mode(new_mode)
+	var colour_names = ORB_COLOURS[new_mode]
+	for i in orbs.size():
+		orbs[i].change_colour(colour_names[i])
 
 
 # Called by the Done button's signal (connected in main.tscn).

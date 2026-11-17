@@ -29,6 +29,31 @@ static func mix_paint(amounts):
 	return Color(1 - c, 1 - m, 1 - y)
 
 
+# Mix light (additive). Light primaries are red, green and blue.
+# Each part of light adds more light, so mixing makes colours brighter.
+static func mix_light(amounts):
+	var red = amounts.get("red", 0)
+	var green = amounts.get("green", 0)
+	var blue = amounts.get("blue", 0)
+
+	# No light at all is black (a dark room).
+	var biggest = max(red, green, blue)
+	if biggest == 0:
+		return Color.BLACK
+
+	# Same idea as paint: the strongest light is at full brightness and
+	# the others are a fraction of it. No "1 -" flip this time, because
+	# light is already red, green and blue.
+	return Color(red / float(biggest), green / float(biggest), blue / float(biggest))
+
+
+# Mix with paint rules or light rules. mode is "paint" or "light".
+static func mix(amounts, mode):
+	if mode == "light":
+		return mix_light(amounts)
+	return mix_paint(amounts)
+
+
 # How close two colours are, as a score from 0 to 100.
 # 100 means exactly the same. Colours 1.0 or more apart score 0.
 static func score(made, target):

@@ -50,6 +50,17 @@ func set_colour():
 	mesh.material_override = material
 
 
+# Turn this orb into a different colour, e.g. cyan into red,
+# and send it back home.
+func change_colour(new_name):
+	# Let go of it first if a hand is holding it.
+	if is_picked_up():
+		drop()
+	colour_name = new_name
+	set_colour()
+	respawn()
+
+
 # True when the orb is falling or rolling freely.
 # It is not loose while held or while floating at home (both are frozen).
 func is_loose():

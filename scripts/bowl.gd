@@ -13,13 +13,18 @@ signal colour_added(colour_name)
 @export var colour_fade_time: float = 0.6
 
 # The colour of the liquid when the bowl is empty.
-const EMPTY_COLOUR = Color(0.6, 0.6, 0.6)
+# Empty paint is a plain grey. Empty light is dark, because there is no light yet.
+const EMPTY_PAINT_COLOUR = Color(0.6, 0.6, 0.6)
+const EMPTY_LIGHT_COLOUR = Color(0.05, 0.05, 0.05)
 
 @onready var catcher = $Catcher
 @onready var liquid = $Liquid
 
 # How many parts of each colour are in the bowl, e.g. {"cyan": 2}.
 var amounts = {}
+
+# Which rules the bowl mixes with: "paint" or "light".
+var mode = "paint"
 
 # Our own copy of the liquid material, so we can change its colour.
 var liquid_material
@@ -68,8 +73,10 @@ func update_liquid():
 # The colour of what is in the bowl right now.
 func get_colour():
 	if amounts.is_empty():
-		return EMPTY_COLOUR
-	return ColourMixer.mix_paint(amounts)
+		if mode == "light":
+			return EMPTY_LIGHT_COLOUR
+		return EMPTY_PAINT_COLOUR
+	return ColourMixer.mix(amounts, mode)
 
 
 # Throw away everything in the bowl.
@@ -77,6 +84,14 @@ func empty():
 	amounts = {}
 	print("Bowl emptied")
 	update_liquid()
+
+
+# Change between paint rules and light rules.
+# The old mix makes no sense with new rules, so empty the bowl too.
+func set_mode(new_mode):
+	mode = new_mode
+	print("Bowl now mixes ", mode)
+	empty()
 
 
 # Called by the Empty button's signal (connected in main.tscn).
