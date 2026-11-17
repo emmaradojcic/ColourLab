@@ -8,7 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/bowl.tscn" id="6_bowl"]
 [ext_resource type="PackedScene" path="res://scenes/fingertip.tscn" id="7_tip"]
 [ext_resource type="PackedScene" path="res://scenes/press_button.tscn" id="8_button"]
-[ext_resource type="PackedScene" path="res://scenes/stand.tscn" id="9_stand"]
+[ext_resource type="PackedScene" path="res://scenes/control_panel.tscn" id="9_panel"]
+[ext_resource type="PackedScene" path="res://scenes/orb_rack.tscn" id="13_rack"]
 [ext_resource type="PackedScene" path="res://scenes/target_display.tscn" id="10_target"]
 [ext_resource type="Script" uid="uid://c7fe4ufj7wlnx" path="res://scripts/level_manager.gd" id="11_level"]
 [ext_resource type="PackedScene" path="res://scenes/workbench.tscn" id="12_bench"]
@@ -67,15 +68,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=664445652]
 shape = SubResource("BoxShape3D_floor")
 
+[node name="OrbRack" parent="." instance=ExtResource("13_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0, -0.5)
+
 [node name="OrbCyan" parent="." unique_id=2092587135 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.2, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.91, -0.5)
 
 [node name="OrbMagenta" parent="." unique_id=718602050 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.2, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0.91, -0.5)
 colour_name = "magenta"
 
 [node name="OrbYellow" parent="." unique_id=2123349590 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.2, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.91, -0.5)
 colour_name = "yellow"
 
 [node name="Workbench" parent="." instance=ExtResource("12_bench")]
@@ -84,28 +88,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.55)
 [node name="Bowl" parent="." unique_id=906759427 instance=ExtResource("6_bowl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
 
-[node name="EmptyStand" parent="." unique_id=498580881 instance=ExtResource("9_stand")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, -0.5)
+[node name="ControlPanel" parent="." instance=ExtResource("9_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0, -0.55)
 
-[node name="EmptyButton" parent="EmptyStand" unique_id=189133645 instance=ExtResource("8_button")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+[node name="DoneButton" parent="ControlPanel" unique_id=23048364 instance=ExtResource("8_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.12)
+label_text = "Done"
+button_colour = Color(0.2, 0.75, 0.3, 1)
+
+[node name="EmptyButton" parent="ControlPanel" unique_id=189133645 instance=ExtResource("8_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.12)
 label_text = "Empty"
 
 [node name="TargetDisplay" parent="." unique_id=980272517 instance=ExtResource("10_target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.4, -1)
-
-[node name="DoneStand" parent="." unique_id=162704468 instance=ExtResource("9_stand")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, -0.5)
-
-[node name="DoneButton" parent="DoneStand" unique_id=23048364 instance=ExtResource("8_button")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
-label_text = "Done"
-button_colour = Color(0.2, 0.75, 0.3, 1)
 
 [node name="LevelManager" type="Node" parent="." unique_id=1515337272 node_paths=PackedStringArray("bowl", "target_display")]
 script = ExtResource("11_level")
 bowl = NodePath("../Bowl")
 target_display = NodePath("../TargetDisplay")
 
-[connection signal="button_pressed" from="EmptyStand/EmptyButton" to="Bowl" method="_on_empty_button_pressed"]
-[connection signal="button_pressed" from="DoneStand/DoneButton" to="LevelManager" method="_on_done_button_pressed"]
+[connection signal="button_pressed" from="ControlPanel/EmptyButton" to="Bowl" method="_on_empty_button_pressed"]
+[connection signal="button_pressed" from="ControlPanel/DoneButton" to="LevelManager" method="_on_done_button_pressed"]
