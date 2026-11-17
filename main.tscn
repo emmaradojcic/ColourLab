@@ -69,17 +69,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
 shape = SubResource("BoxShape3D_floor")
 
 [node name="OrbRack" parent="." instance=ExtResource("13_rack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 0, -0.5)
 
 [node name="OrbCyan" parent="." unique_id=2092587135 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.91, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.64, 0.925, -0.5)
 
 [node name="OrbMagenta" parent="." unique_id=718602050 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0.91, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 0.925, -0.5)
 colour_name = "magenta"
 
 [node name="OrbYellow" parent="." unique_id=2123349590 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.91, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.925, -0.5)
 colour_name = "yellow"
 
 [node name="Workbench" parent="." instance=ExtResource("12_bench")]
