@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/stand.tscn" id="9_stand"]
 [ext_resource type="PackedScene" path="res://scenes/target_display.tscn" id="10_target"]
 [ext_resource type="Script" uid="uid://c7fe4ufj7wlnx" path="res://scripts/level_manager.gd" id="11_level"]
+[ext_resource type="PackedScene" path="res://scenes/workbench.tscn" id="12_bench"]
 
 [sub_resource type="Environment" id="Environment_bs02e"]
 glow_enabled = true
@@ -77,8 +78,11 @@ colour_name = "magenta"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.2, -0.5)
 colour_name = "yellow"
 
+[node name="Workbench" parent="." instance=ExtResource("12_bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.55)
+
 [node name="Bowl" parent="." unique_id=906759427 instance=ExtResource("6_bowl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
 
 [node name="EmptyStand" parent="." unique_id=498580881 instance=ExtResource("9_stand")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, -0.5)
