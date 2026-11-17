@@ -10,6 +10,9 @@ extends Node
 # The orbs on the rack, left to right. They change colour with the mode.
 @export var orbs: Array[Orb]
 
+# The button that flips the bowl between paint and light.
+@export var mode_button: PressButton
+
 # The score you need to move on to the next colour.
 @export var pass_score: int = 90
 
@@ -67,6 +70,7 @@ var finished = false
 
 func _ready():
 	show_current_target()
+	update_mode_label()
 
 
 # Put the current level's current target on the sign.
@@ -88,6 +92,27 @@ func set_mode(new_mode):
 	var colour_names = ORB_COLOURS[new_mode]
 	for i in orbs.size():
 		orbs[i].change_colour(colour_names[i])
+	update_mode_label()
+
+
+# Show the current mode on the switch, e.g. "Mode: Light".
+func update_mode_label():
+	if mode_button:
+		mode_button.set_label("Mode: " + bowl.mode.capitalize() + "
+(press to swap)")
+
+
+# Called by the mode switch's signal (connected in main.tscn).
+func _on_mode_button_pressed(_button):
+	if moving_on:
+		return
+	if bowl.mode == "paint":
+		set_mode("light")
+	else:
+		set_mode("paint")
+	# The old score was for the other mode, so clear it.
+	target_display.show_result("")
+	target_display.show_hint("")
 
 
 # Called by the Done button's signal (connected in main.tscn).
@@ -125,6 +150,13 @@ func check_mix():
 	if bowl.amounts.is_empty():
 		target_display.show_result("The bowl is empty!")
 		target_display.show_hint("Drop some orbs in first.")
+		return
+
+	# Paint and light follow different rules, so check the bowl is
+	# using the same rules as the target.
+	if bowl.mode != target_display.target_mode:
+		target_display.show_result("Wrong mode!")
+		target_display.show_hint("This colour is made with " + target_display.target_mode + ". Press the switch to change to " + target_display.target_mode.capitalize() + ".")
 		return
 
 	var score = ColourMixer.score(bowl.get_colour(), target_display.target_colour)

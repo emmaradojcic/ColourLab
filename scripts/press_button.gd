@@ -31,3 +31,9 @@ func _ready():
 		var box = BoxMesh.new()
 		box.size = Vector3(0.06, 0.02, 0.06)
 		top.mesh = box
+
+
+# Change the words above the button while the game is running.
+func set_label(text):
+	label_text = text
+	$Label3D.text = text
