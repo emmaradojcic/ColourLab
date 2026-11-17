@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/press_button.tscn" id="8_button"]
 [ext_resource type="PackedScene" path="res://scenes/stand.tscn" id="9_stand"]
 [ext_resource type="PackedScene" path="res://scenes/target_display.tscn" id="10_target"]
-[ext_resource type="Script" path="res://scripts/level_manager.gd" id="11_level"]
+[ext_resource type="Script" uid="uid://c7fe4ufj7wlnx" path="res://scripts/level_manager.gd" id="11_level"]
 
 [sub_resource type="Environment" id="Environment_bs02e"]
 glow_enabled = true
@@ -37,7 +37,7 @@ tracker = &"left_hand"
 
 [node name="FunctionPickup" parent="XROrigin3D/LeftHand" unique_id=2000590611 instance=ExtResource("4_pickup")]
 
-[node name="Fingertip" parent="XROrigin3D/LeftHand" instance=ExtResource("7_tip")]
+[node name="Fingertip" parent="XROrigin3D/LeftHand" unique_id=1579147869 instance=ExtResource("7_tip")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.1)
 
 [node name="RightHand" type="XRController3D" parent="XROrigin3D" unique_id=1615416643]
@@ -48,7 +48,7 @@ tracker = &"right_hand"
 
 [node name="FunctionPickup" parent="XROrigin3D/RightHand" unique_id=2036616416 instance=ExtResource("4_pickup")]
 
-[node name="Fingertip" parent="XROrigin3D/RightHand" instance=ExtResource("7_tip")]
+[node name="Fingertip" parent="XROrigin3D/RightHand" unique_id=2075140364 instance=ExtResource("7_tip")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.1)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1988570641]
@@ -80,25 +80,25 @@ colour_name = "yellow"
 [node name="Bowl" parent="." unique_id=906759427 instance=ExtResource("6_bowl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, -0.5)
 
-[node name="EmptyStand" parent="." instance=ExtResource("9_stand")]
+[node name="EmptyStand" parent="." unique_id=498580881 instance=ExtResource("9_stand")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, -0.5)
 
-[node name="EmptyButton" parent="EmptyStand" instance=ExtResource("8_button")]
+[node name="EmptyButton" parent="EmptyStand" unique_id=189133645 instance=ExtResource("8_button")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
 label_text = "Empty"
 
-[node name="TargetDisplay" parent="." instance=ExtResource("10_target")]
+[node name="TargetDisplay" parent="." unique_id=980272517 instance=ExtResource("10_target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.4, -1)
 
-[node name="DoneStand" parent="." instance=ExtResource("9_stand")]
+[node name="DoneStand" parent="." unique_id=162704468 instance=ExtResource("9_stand")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, -0.5)
 
-[node name="DoneButton" parent="DoneStand" instance=ExtResource("8_button")]
+[node name="DoneButton" parent="DoneStand" unique_id=23048364 instance=ExtResource("8_button")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
 label_text = "Done"
 button_colour = Color(0.2, 0.75, 0.3, 1)
 
-[node name="LevelManager" type="Node" parent="." node_paths=PackedStringArray("bowl", "target_display")]
+[node name="LevelManager" type="Node" parent="." unique_id=1515337272 node_paths=PackedStringArray("bowl", "target_display")]
 script = ExtResource("11_level")
 bowl = NodePath("../Bowl")
 target_display = NodePath("../TargetDisplay")
