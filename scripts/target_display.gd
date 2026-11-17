@@ -15,6 +15,7 @@ var target_colour: Color
 @onready var swatch = $Swatch
 @onready var name_label = $NameLabel
 @onready var result_label = $ResultLabel
+@onready var hint_label = $HintLabel
 
 # Our own copy of the swatch material, so we can change its colour.
 var swatch_material
@@ -34,10 +35,16 @@ func show_target(new_name, new_amounts):
 	target_colour = ColourMixer.mix_paint(target_amounts)
 	swatch_material.albedo_color = target_colour
 	name_label.text = target_name
-	# A new target means the old result no longer applies.
+	# A new target means the old result and hint no longer apply.
 	result_label.text = ""
+	hint_label.text = ""
 
 
 # Show how well the player did, under the sign.
 func show_result(text):
 	result_label.text = text
+
+
+# Show a tip under the score, e.g. "Try adding more yellow."
+func show_hint(text):
+	hint_label.text = text
