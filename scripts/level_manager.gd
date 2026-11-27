@@ -20,6 +20,9 @@ extends Node
 # The Done button. It turns into "Next" while the explanation shows.
 @export var done_button: PressButton
 
+# The answer buttons that pop up for "predict" questions.
+@export var quiz_panel: QuizPanel
+
 # The score you need to move on to the next colour.
 @export var pass_score: int = 90
 
@@ -36,12 +39,24 @@ const ORB_COLOURS = {
 	"light": ["red", "green", "blue"],
 }
 
+# Colours for the answer buttons in "predict" questions.
+const YELLOW = {"name": "Yellow", "colour": Color(1, 1, 0)}
+const WHITE = {"name": "White", "colour": Color(1, 1, 1)}
+const BLACK = {"name": "Black", "colour": Color(0.08, 0.08, 0.08)}
+const GREY = {"name": "Grey", "colour": Color(0.5, 0.5, 0.5)}
+const MUD = {"name": "Mud", "colour": Color(0.45, 0.4, 0.1)}
+const BROWN = {"name": "Brown", "colour": Color(0.6, 0.3, 0.05)}
+const DARK_RED = {"name": "Dark red", "colour": Color(0.5, 0, 0)}
+const NAVY = {"name": "Navy", "colour": Color(0, 0, 0.5)}
+
 # Every level, in order. "mode" says whether it uses paint or light.
 # Each target is a recipe: how many parts of each colour make it.
 # "why" explains the result once the player has made it.
 # "intro" is shown at the start of the level, and "demo" is a list of
 # orbs that fly into the bowl by themselves to show the idea.
 # "demo_says" sums up what the demo showed.
+# "predict" asks a question before the player mixes. "answer" is which
+# of the three choices is right (0, 1 or 2).
 const LEVELS = [
 	{
 		"title": "Level 1: Paint primaries",
@@ -87,10 +102,14 @@ const LEVELS = [
 		"mode": "light",
 		"intro": "Same colours, different rules! Make each mix as light, then as paint, and compare what you get.",
 		"targets": [
-			{"name": "Red + green light", "mode": "light", "amounts": {"red": 1, "green": 1}, "why": "Light ADDS: red and green light together make a bright yellow."},
-			{"name": "Red + green paint", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 2}, "why": "Paint TAKES AWAY: red and green paint soak up most of the light, leaving muddy olive."},
-			{"name": "All three lights", "mode": "light", "amounts": {"red": 1, "green": 1, "blue": 1}, "why": "More light makes it brighter: all three lights add up to white."},
-			{"name": "All three paints", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 1}, "why": "More paint makes it darker: all three paints soak up every colour, so you get black."},
+			{"name": "Red + green light", "mode": "light", "amounts": {"red": 1, "green": 1},
+				"predict": {"question": "What will red light + green light make?", "choices": [MUD, YELLOW, WHITE], "answer": 1}, "why": "Light ADDS: red and green light together make a bright yellow."},
+			{"name": "Red + green paint", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 2},
+				"predict": {"question": "Now as PAINT. What will red + green paint make?", "choices": [YELLOW, WHITE, MUD], "answer": 2}, "why": "Paint TAKES AWAY: red and green paint soak up most of the light, leaving muddy olive."},
+			{"name": "All three lights", "mode": "light", "amounts": {"red": 1, "green": 1, "blue": 1},
+				"predict": {"question": "What will red + green + blue light make?", "choices": [WHITE, BLACK, MUD], "answer": 0}, "why": "More light makes it brighter: all three lights add up to white."},
+			{"name": "All three paints", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 1},
+				"predict": {"question": "What will cyan + magenta + yellow paint make?", "choices": [WHITE, BLACK, GREY], "answer": 1}, "why": "More paint makes it darker: all three paints soak up every colour, so you get black."},
 		],
 	},
 	{
@@ -103,7 +122,8 @@ const LEVELS = [
 		"targets": [
 			{"name": "Pink", "amounts": {"magenta": 1, "yellow": 1, "white": 2}, "why": "Adding white makes a TINT. Half red, half white gives a lighter red: pink."},
 			{"name": "Navy", "amounts": {"cyan": 1, "magenta": 1, "black": 2}, "why": "Adding black makes a SHADE. Blue with black mixed in becomes dark navy."},
-			{"name": "Brown", "amounts": {"yellow": 2, "magenta": 1, "black": 1}, "why": "Brown is really a dark orange! Orange plus a little black makes brown."},
+			{"name": "Orange + black", "amounts": {"yellow": 2, "magenta": 1, "black": 1},
+				"predict": {"question": "Orange is 2 yellow + 1 magenta. What will it make with black added?", "choices": [DARK_RED, BROWN, NAVY], "answer": 1}, "why": "Brown is really a dark orange! Orange plus a little black makes brown."},
 			{"name": "Grey", "amounts": {"white": 1, "black": 1}, "why": "With no colour at all, white and black make grey. More black makes a darker grey."},
 		],
 	},
@@ -136,6 +156,13 @@ var explaining = false
 
 # True while the level intro is showing. Done then means "Start".
 var showing_intro = false
+
+# True while waiting for the player to answer a "predict" question.
+var predicting = false
+
+# Whether the player's prediction for this target was right.
+# null means there was no prediction.
+var predicted_right = null
 
 # True once every level is finished.
 var finished = false
@@ -198,6 +225,21 @@ func find_orb(colour_name):
 	return null
 
 
+# The target the player is working on right now.
+func current_target():
+	return LEVELS[level_index]["targets"][target_index]
+
+
+# Called when the player picks an answer (connected in main.tscn).
+func _on_quiz_answered(index):
+	predicting = false
+	var predict = current_target()["predict"]
+	predicted_right = index == predict["answer"]
+	var guess = predict["choices"][index]["name"]
+	target_display.show_heading("Mix it and find out:")
+	target_display.show_hint("You said " + guess + ". Now make it in the bowl and see!")
+
+
 # Put the current level's current target on the sign.
 func show_current_target():
 	var level = LEVELS[level_index]
@@ -208,6 +250,12 @@ func show_current_target():
 	if bowl.mode != mode:
 		set_mode(mode)
 	target_display.show_target(target["name"], target["amounts"], mode)
+
+	predicted_right = null
+	if target.has("predict"):
+		predicting = true
+		target_display.show_prediction(target["predict"]["question"])
+		quiz_panel.ask(target["predict"]["choices"])
 
 	# Start the clock at the first colour of a timed level.
 	if is_timed_level() and target_index == 0:
@@ -283,7 +331,7 @@ func update_mode_label():
 
 # Called by the mode switch's signal (connected in main.tscn).
 func _on_mode_button_pressed(_button):
-	if moving_on or explaining or showing_intro:
+	if moving_on or explaining or showing_intro or predicting:
 		return
 	if bowl.mode == "paint":
 		set_mode("light")
@@ -296,7 +344,7 @@ func _on_mode_button_pressed(_button):
 
 # Called by the Done button's signal (connected in main.tscn).
 func _on_done_button_pressed(_button):
-	if moving_on or finished:
+	if moving_on or finished or predicting:
 		return
 	# The player has watched the intro and wants to start.
 	if showing_intro:
@@ -381,7 +429,14 @@ func check_mix():
 # Explain why the mix made this colour, then wait for the player
 # to press Next. The mix stays in the bowl so they can look at it.
 func show_explanation():
-	var target = LEVELS[level_index]["targets"][target_index]
+	var target = current_target()
+	# If the player predicted, show the real colour and how they did.
+	if predicted_right != null:
+		target_display.reveal()
+		if predicted_right:
+			target_display.show_heading("You predicted it!")
+		else:
+			target_display.show_heading("Surprise!")
 	target_display.show_hint(target.get("why", "Well done!"))
 	explaining = true
 	done_button.set_label("Next")

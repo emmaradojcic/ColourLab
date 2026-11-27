@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/quiz_panel.gd" id="1_quiz"]
+[ext_resource type="PackedScene" path="res://scenes/press_button.tscn" id="2_button"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_backing"]
+albedo_color = Color(0.18, 0.18, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_backing"]
+material = SubResource("StandardMaterial3D_backing")
+size = Vector3(0.52, 0.015, 0.2)
+
+[node name="QuizPanel" type="Node3D"]
+script = ExtResource("1_quiz")
+
+[node name="Backing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.02)
+mesh = SubResource("BoxMesh_backing")
+
+[node name="Answer1" parent="." instance=ExtResource("2_button")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -0.16, 0, 0)
+label_text = "Answer 1"
+
+[node name="Answer2" parent="." instance=ExtResource("2_button")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
+label_text = "Answer 2"
+
+[node name="Answer3" parent="." instance=ExtResource("2_button")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0.16, 0, 0)
+label_text = "Answer 3"

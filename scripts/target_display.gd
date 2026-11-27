@@ -67,6 +67,22 @@ func show_intro(level_title, heading, text):
 	hint_label.position.y = 0.13
 
 
+# Ask the player to predict. The swatch is hidden, because it would
+# give the answer away.
+func show_prediction(question):
+	title_label.text = "Predict!"
+	swatch.visible = false
+	result_label.text = ""
+	hint_label.text = question
+	hint_label.position.y = 0.13
+
+
+# Show the target colour again once the player has made it.
+func reveal():
+	swatch.visible = true
+	hint_label.position.y = hint_home_y
+
+
 # Change the heading at the top of the sign, e.g. "Watch:".
 func show_heading(text):
 	title_label.text = text

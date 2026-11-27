@@ -33,6 +33,12 @@ func _ready():
 		top.mesh = box
 
 
+# Change the colour of the part you press while the game is running.
+func set_colour(colour):
+	button_colour = colour
+	$ButtonTop.material_override.albedo_color = colour
+
+
 # Change the words above the button while the game is running.
 func set_label(text):
 	label_text = text
