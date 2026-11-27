@@ -9,10 +9,10 @@
 [ext_resource type="PackedScene" path="res://scenes/fingertip.tscn" id="7_tip"]
 [ext_resource type="PackedScene" path="res://scenes/press_button.tscn" id="8_button"]
 [ext_resource type="PackedScene" path="res://scenes/control_panel.tscn" id="9_panel"]
-[ext_resource type="PackedScene" path="res://scenes/orb_rack.tscn" id="13_rack"]
 [ext_resource type="PackedScene" path="res://scenes/target_display.tscn" id="10_target"]
 [ext_resource type="Script" uid="uid://c7fe4ufj7wlnx" path="res://scripts/level_manager.gd" id="11_level"]
 [ext_resource type="PackedScene" path="res://scenes/workbench.tscn" id="12_bench"]
+[ext_resource type="PackedScene" path="res://scenes/orb_rack.tscn" id="13_rack"]
 
 [sub_resource type="Environment" id="Environment_bs02e"]
 glow_enabled = true
@@ -22,6 +22,17 @@ size = Vector2(10, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(10, 0.1, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_holo"]
+transparency = 1
+albedo_color = Color(0.35, 0.2, 0.6, 0.55)
+emission_enabled = true
+emission = Color(0.45, 0.25, 0.85, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_holo"]
+material = SubResource("StandardMaterial3D_holo")
+size = Vector3(0.14, 0.006, 0.12)
 
 [node name="Main" type="Node3D" unique_id=7031118]
 script = ExtResource("1_ig7tw")
@@ -68,28 +79,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=664445652]
 shape = SubResource("BoxShape3D_floor")
 
-[node name="OrbRack" parent="." instance=ExtResource("13_rack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 0, -0.5)
+[node name="OrbRack" parent="." unique_id=940534296 instance=ExtResource("13_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0, -0.5)
 
 [node name="OrbLeft" parent="." unique_id=2092587135 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.64, 0.925, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.925, -0.5)
 
 [node name="OrbMiddle" parent="." unique_id=718602050 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 0.925, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0.925, -0.5)
 colour_name = "magenta"
 
 [node name="OrbRight" parent="." unique_id=2123349590 instance=ExtResource("5_orb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.925, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41, 0.925, -0.5)
 colour_name = "yellow"
 
-[node name="Workbench" parent="." instance=ExtResource("12_bench")]
+[node name="Workbench" parent="." unique_id=738070737 instance=ExtResource("12_bench")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.55)
 
 [node name="Bowl" parent="." unique_id=906759427 instance=ExtResource("6_bowl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
 
-[node name="ControlPanel" parent="." instance=ExtResource("9_panel")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0, -0.55)
+[node name="ControlPanel" parent="." unique_id=1929919070 instance=ExtResource("9_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0, -0.55)
 
 [node name="DoneButton" parent="ControlPanel" unique_id=23048364 instance=ExtResource("8_button")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0.805, 0.12)
@@ -101,11 +112,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.12)
 label_text = "Empty"
 button_shape = "square"
 
-[node name="ModeButton" parent="." instance=ExtResource("8_button")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0.32, 0.772, -0.45)
+[node name="ModeButton" parent="." unique_id=1359985547 instance=ExtResource("8_button")]
+transform = Transform3D(1.2, 0, 0, 0, 0.9193, -0.7713, 0, 0.7713, 0.9193, 0.36, 1.05, -0.42)
 label_text = "Mode: Paint"
 button_colour = Color(0.55, 0.3, 0.85, 1)
 button_shape = "square"
+
+[node name="Backing" type="MeshInstance3D" parent="ModeButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.013, 0)
+mesh = SubResource("BoxMesh_holo")
 
 [node name="TargetDisplay" parent="." unique_id=980272517 instance=ExtResource("10_target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, -0.77)
@@ -117,6 +132,6 @@ target_display = NodePath("../TargetDisplay")
 orbs = [NodePath("../OrbLeft"), NodePath("../OrbMiddle"), NodePath("../OrbRight")]
 mode_button = NodePath("../ModeButton")
 
-[connection signal="button_pressed" from="ControlPanel/EmptyButton" to="Bowl" method="_on_empty_button_pressed"]
 [connection signal="button_pressed" from="ControlPanel/DoneButton" to="LevelManager" method="_on_done_button_pressed"]
+[connection signal="button_pressed" from="ControlPanel/EmptyButton" to="Bowl" method="_on_empty_button_pressed"]
 [connection signal="button_pressed" from="ModeButton" to="LevelManager" method="_on_mode_button_pressed"]
