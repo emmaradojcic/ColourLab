@@ -17,10 +17,13 @@ extends Node
 # The button that flips the bowl between paint and light.
 @export var mode_button: PressButton
 
+# The Done button. It turns into "Next" while the explanation shows.
+@export var done_button: PressButton
+
 # The score you need to move on to the next colour.
 @export var pass_score: int = 90
 
-# How many seconds to wait after a pass before the next colour.
+# In the final challenge, how many seconds to wait before the next colour.
 @export var next_wait: float = 2.0
 
 # Which level to start on (1 = the first). Handy for testing later
@@ -35,32 +38,33 @@ const ORB_COLOURS = {
 
 # Every level, in order. "mode" says whether it uses paint or light.
 # Each target is a recipe: how many parts of each colour make it.
+# "why" explains the result once the player has made it.
 const LEVELS = [
 	{
 		"title": "Level 1: Paint primaries",
 		"mode": "paint",
 		"targets": [
-			{"name": "Green", "amounts": {"cyan": 1, "yellow": 1}},
-			{"name": "Red", "amounts": {"magenta": 1, "yellow": 1}},
-			{"name": "Blue", "amounts": {"cyan": 1, "magenta": 1}},
+			{"name": "Green", "amounts": {"cyan": 1, "yellow": 1}, "why": "Cyan paint soaks up red and yellow soaks up blue. Only green is left to bounce back."},
+			{"name": "Red", "amounts": {"magenta": 1, "yellow": 1}, "why": "Magenta soaks up green and yellow soaks up blue. Only red is left to bounce back."},
+			{"name": "Blue", "amounts": {"cyan": 1, "magenta": 1}, "why": "Cyan soaks up red and magenta soaks up green. Only blue is left to bounce back."},
 		],
 	},
 	{
 		"title": "Level 2: Amounts",
 		"mode": "paint",
 		"targets": [
-			{"name": "Orange", "amounts": {"yellow": 2, "magenta": 1}},
-			{"name": "Redder orange", "amounts": {"yellow": 3, "magenta": 2}},
+			{"name": "Orange", "amounts": {"yellow": 2, "magenta": 1}, "why": "Half as much magenta soaks up only half the green. Red plus half green looks orange."},
+			{"name": "Redder orange", "amounts": {"yellow": 3, "magenta": 2}, "why": "More magenta soaks up more of the green, so the orange moves towards red."},
 		],
 	},
 	{
 		"title": "Level 3: Light primaries",
 		"mode": "light",
 		"targets": [
-			{"name": "Yellow", "amounts": {"red": 1, "green": 1}},
-			{"name": "Cyan", "amounts": {"green": 1, "blue": 1}},
-			{"name": "Magenta", "amounts": {"red": 1, "blue": 1}},
-			{"name": "White", "amounts": {"red": 1, "green": 1, "blue": 1}},
+			{"name": "Yellow", "amounts": {"red": 1, "green": 1}, "why": "Light adds up! Red light plus green light makes yellow. Paint could never do that."},
+			{"name": "Cyan", "amounts": {"green": 1, "blue": 1}, "why": "Green light plus blue light makes cyan, one of the paint primaries!"},
+			{"name": "Magenta", "amounts": {"red": 1, "blue": 1}, "why": "Red light plus blue light makes magenta. Two light primaries make a paint primary."},
+			{"name": "White", "amounts": {"red": 1, "green": 1, "blue": 1}, "why": "All three lights add up to white. Every pixel on a screen works this way."},
 		],
 	},
 	{
@@ -70,10 +74,10 @@ const LEVELS = [
 		"title": "Level 4: Light vs paint",
 		"mode": "light",
 		"targets": [
-			{"name": "Red + green light", "mode": "light", "amounts": {"red": 1, "green": 1}},
-			{"name": "Red + green paint", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 2}},
-			{"name": "All three lights", "mode": "light", "amounts": {"red": 1, "green": 1, "blue": 1}},
-			{"name": "All three paints", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 1}},
+			{"name": "Red + green light", "mode": "light", "amounts": {"red": 1, "green": 1}, "why": "Light ADDS: red and green light together make a bright yellow."},
+			{"name": "Red + green paint", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 2}, "why": "Paint TAKES AWAY: red and green paint soak up most of the light, leaving muddy olive."},
+			{"name": "All three lights", "mode": "light", "amounts": {"red": 1, "green": 1, "blue": 1}, "why": "More light makes it brighter: all three lights add up to white."},
+			{"name": "All three paints", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 1}, "why": "More paint makes it darker: all three paints soak up every colour, so you get black."},
 		],
 	},
 	{
@@ -81,10 +85,10 @@ const LEVELS = [
 		"title": "Level 5: Tints and shades",
 		"mode": "paint",
 		"targets": [
-			{"name": "Pink", "amounts": {"magenta": 1, "yellow": 1, "white": 2}},
-			{"name": "Navy", "amounts": {"cyan": 1, "magenta": 1, "black": 2}},
-			{"name": "Brown", "amounts": {"yellow": 2, "magenta": 1, "black": 1}},
-			{"name": "Grey", "amounts": {"white": 1, "black": 1}},
+			{"name": "Pink", "amounts": {"magenta": 1, "yellow": 1, "white": 2}, "why": "Adding white makes a TINT. Half red, half white gives a lighter red: pink."},
+			{"name": "Navy", "amounts": {"cyan": 1, "magenta": 1, "black": 2}, "why": "Adding black makes a SHADE. Blue with black mixed in becomes dark navy."},
+			{"name": "Brown", "amounts": {"yellow": 2, "magenta": 1, "black": 1}, "why": "Brown is really a dark orange! Orange plus a little black makes brown."},
+			{"name": "Grey", "amounts": {"white": 1, "black": 1}, "why": "With no colour at all, white and black make grey. More black makes a darker grey."},
 		],
 	},
 	{
@@ -109,6 +113,9 @@ var target_index = 0
 
 # True while waiting to show the next colour, so Done is ignored.
 var moving_on = false
+
+# True while the "why" explanation is showing. Done then means "Next".
+var explaining = false
 
 # True once every level is finished.
 var finished = false
@@ -213,7 +220,7 @@ func update_mode_label():
 
 # Called by the mode switch's signal (connected in main.tscn).
 func _on_mode_button_pressed(_button):
-	if moving_on:
+	if moving_on or explaining:
 		return
 	if bowl.mode == "paint":
 		set_mode("light")
@@ -228,19 +235,18 @@ func _on_mode_button_pressed(_button):
 func _on_done_button_pressed(_button):
 	if moving_on or finished:
 		return
+	# The player has read the explanation and wants the next colour.
+	if explaining:
+		explaining = false
+		done_button.set_label("Done")
+		next_target()
+		return
 	check_mix()
 
 
-# Wait a moment, then empty the bowl and show the next target.
+# Empty the bowl and show the next target.
 # Moves to the next level when this level's targets are all done.
 func next_target():
-	moving_on = true
-	await get_tree().create_timer(next_wait).timeout
-	moving_on = false
-	# The clock may have run out while we were waiting.
-	if finished:
-		return
-
 	bowl.empty()
 	target_index += 1
 	if target_index >= LEVELS[level_index]["targets"].size():
@@ -284,14 +290,27 @@ func check_mix():
 	if is_timed_level():
 		challenge_total += score
 		target_display.show_hint("Next colour coming up...")
-		next_target()
+		moving_on = true
+		await get_tree().create_timer(next_wait).timeout
+		moving_on = false
+		# The clock may have run out while we were waiting.
+		if not finished:
+			next_target()
 		return
 
 	if score >= pass_score:
-		target_display.show_hint("Well done! Next colour coming up...")
-		next_target()
+		show_explanation()
 	else:
 		target_display.show_hint(get_hint(score))
+
+
+# Explain why the mix made this colour, then wait for the player
+# to press Next. The mix stays in the bowl so they can look at it.
+func show_explanation():
+	var target = LEVELS[level_index]["targets"][target_index]
+	target_display.show_hint(target.get("why", "Well done!"))
+	explaining = true
+	done_button.set_label("Next")
 
 
 # A tip that points the player towards the target colour.

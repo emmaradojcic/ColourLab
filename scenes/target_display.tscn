@@ -7,7 +7,7 @@ albedo_color = Color(0.15, 0.15, 0.17, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_board"]
 material = SubResource("StandardMaterial3D_board")
-size = Vector3(0.32, 0.56, 0.02)
+size = Vector3(0.4, 0.64, 0.02)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_swatch"]
 shading_mode = 0
@@ -21,6 +21,7 @@ size = Vector2(0.16, 0.16)
 script = ExtResource("1_target")
 
 [node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
 mesh = SubResource("BoxMesh_board")
 
 [node name="LevelLabel" type="Label3D" parent="."]
@@ -57,11 +58,12 @@ font_size = 32
 outline_size = 8
 
 [node name="HintLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0.011)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.165, 0.011)
 pixel_size = 0.001
 modulate = Color(1, 0.9, 0.5, 1)
 text = ""
-font_size = 22
+font_size = 25
 outline_size = 6
+vertical_alignment = 0
 autowrap_mode = 3
-width = 280.0
+width = 370.0
