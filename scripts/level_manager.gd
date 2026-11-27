@@ -87,6 +87,20 @@ const LEVELS = [
 			{"name": "Grey", "amounts": {"white": 1, "black": 1}},
 		],
 	},
+	{
+		# A level with a "time_limit" is timed. Done locks in your score
+		# for that colour and moves on, and the scores are added up.
+		"title": "Level 6: Final challenge",
+		"mode": "paint",
+		"time_limit": 120,
+		"targets": [
+			{"name": "Purple", "mode": "paint", "amounts": {"cyan": 1, "magenta": 2}},
+			{"name": "Orange light", "mode": "light", "amounts": {"red": 2, "green": 1}},
+			{"name": "Sky blue", "mode": "paint", "amounts": {"cyan": 2, "magenta": 1, "white": 2}},
+			{"name": "Magenta light", "mode": "light", "amounts": {"red": 1, "blue": 1}},
+			{"name": "Dark green", "mode": "paint", "amounts": {"cyan": 1, "yellow": 1, "black": 1}},
+		],
+	},
 ]
 
 # Which level and which target in that level we are on (counting from 0).
@@ -98,6 +112,12 @@ var moving_on = false
 
 # True once every level is finished.
 var finished = false
+
+# The scores from the final challenge, added up.
+var challenge_total = 0
+
+# Counts down during a timed level. It is a child node in main.tscn.
+@onready var challenge_timer = $ChallengeTimer
 
 
 func _ready():
@@ -118,9 +138,55 @@ func show_current_target():
 	if bowl.mode != mode:
 		set_mode(mode)
 	target_display.show_target(target["name"], target["amounts"], mode)
-	# e.g. "Level 1: Paint primaries  (2/3)"
-	var counter = "  (" + str(target_index + 1) + "/" + str(level["targets"].size()) + ")"
-	target_display.show_level(level["title"] + counter)
+
+	# Start the clock at the first colour of a timed level.
+	if is_timed_level() and target_index == 0:
+		challenge_total = 0
+		challenge_timer.start(level["time_limit"])
+
+	update_level_label()
+
+
+# Show the level, how far through it we are, and the time left if timed,
+# e.g. "Level 6: Final challenge  (2/5)  1:23"
+func update_level_label():
+	var level = LEVELS[level_index]
+	var text = level["title"] + "  (" + str(target_index + 1) + "/" + str(level["targets"].size()) + ")"
+	if not challenge_timer.is_stopped():
+		# ceil rounds up, so the clock shows 0:01 until the very end.
+		var seconds_left = int(ceil(challenge_timer.time_left))
+		text += "  " + str(floori(seconds_left / 60.0)) + ":" + str(seconds_left % 60).pad_zeros(2)
+	target_display.show_level(text)
+
+
+# Keep the clock on the sign ticking down while the timer runs.
+func _process(_delta):
+	if not challenge_timer.is_stopped():
+		update_level_label()
+
+
+# True if the current level has a time limit.
+func is_timed_level():
+	return LEVELS[level_index].has("time_limit")
+
+
+# Called when the challenge timer runs out (connected in main.tscn).
+func _on_challenge_timer_timeout():
+	if not finished:
+		finish_challenge(true)
+
+
+# End the final challenge and show the total score.
+func finish_challenge(times_up):
+	challenge_timer.stop()
+	finished = true
+	var most_possible = 100 * LEVELS[level_index]["targets"].size()
+	if times_up:
+		target_display.show_level("Time's up!")
+	else:
+		target_display.show_level("Challenge complete!")
+	target_display.show_result("Final score: " + str(challenge_total) + " / " + str(most_possible))
+	target_display.show_hint("Thanks for playing Colour Lab!")
 
 
 # Change the bowl's rules and swap the orbs to that mode's colours.
@@ -171,10 +237,17 @@ func next_target():
 	moving_on = true
 	await get_tree().create_timer(next_wait).timeout
 	moving_on = false
+	# The clock may have run out while we were waiting.
+	if finished:
+		return
 
 	bowl.empty()
 	target_index += 1
 	if target_index >= LEVELS[level_index]["targets"].size():
+		# The final challenge ends the game with a total score.
+		if is_timed_level():
+			finish_challenge(false)
+			return
 		level_index += 1
 		target_index = 0
 
@@ -205,6 +278,14 @@ func check_mix():
 	var score = ColourMixer.score(bowl.get_colour(), target_display.target_colour)
 	print("Score: ", score)
 	target_display.show_result(str(score) + "%  " + get_message(score))
+
+	# In the final challenge every colour gets one try, so lock in
+	# the score and move on, whatever it is.
+	if is_timed_level():
+		challenge_total += score
+		target_display.show_hint("Next colour coming up...")
+		next_target()
+		return
 
 	if score >= pass_score:
 		target_display.show_hint("Well done! Next colour coming up...")

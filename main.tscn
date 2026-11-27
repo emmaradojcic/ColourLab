@@ -127,6 +127,10 @@ orbs = [NodePath("../OrbLeft"), NodePath("../OrbMiddle"), NodePath("../OrbRight"
 mode_button = NodePath("../ModeButton")
 paint_only_orbs = [NodePath("../OrbWhite"), NodePath("../OrbBlack")]
 
+[node name="ChallengeTimer" type="Timer" parent="LevelManager"]
+one_shot = true
+
 [connection signal="button_pressed" from="ControlPanel/DoneButton" to="LevelManager" method="_on_done_button_pressed"]
 [connection signal="button_pressed" from="ControlPanel/EmptyButton" to="Bowl" method="_on_empty_button_pressed"]
 [connection signal="button_pressed" from="ModeButton" to="LevelManager" method="_on_mode_button_pressed"]
+[connection signal="timeout" from="LevelManager/ChallengeTimer" to="LevelManager" method="_on_challenge_timer_timeout"]
