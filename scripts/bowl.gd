@@ -59,6 +59,7 @@ func add_orb(orb):
 	print("Added ", orb.colour_name, "  bowl now has ", amounts)
 	update_liquid()
 	play_splash(Orb.COLOURS[orb.colour_name])
+	play_sound(orb.colour_name)
 	colour_added.emit(orb.colour_name)
 	# Hide the orb and send it back to its starting spot soon.
 	orb.respawn_later(orb_return_wait)
@@ -69,6 +70,23 @@ func play_splash(colour):
 	splash_material.color = colour
 	# restart() fires the one-shot burst again from the beginning.
 	splash.restart()
+
+
+# Play this colour's note, e.g. sounds/cyan.wav.
+# Each note gets its own player, so notes that overlap make a chord
+# instead of cutting each other off.
+func play_sound(colour_name):
+	var path = "res://sounds/" + colour_name + ".wav"
+	# No sound file for this colour yet? Just stay quiet.
+	if not ResourceLoader.exists(path):
+		return
+	var player = AudioStreamPlayer3D.new()
+	player.stream = load(path)
+	# Put it on the splash so the sound comes from inside the bowl.
+	splash.add_child(player)
+	player.play()
+	# Throw the player away once the note has finished.
+	player.finished.connect(player.queue_free)
 
 
 # Work out the mixed colour and show it on the liquid.
