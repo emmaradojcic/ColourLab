@@ -102,11 +102,15 @@ func set_mode(new_mode):
 	update_mode_label()
 
 
-# Show the current mode on the switch, e.g. "Mode: Light".
+# Show both modes on the switch, with the one in use in capitals,
+# e.g. "PAINT" above "light" in paint mode.
 func update_mode_label():
-	if mode_button:
-		mode_button.set_label("Mode: " + bowl.mode.capitalize() + "
-(press to swap)")
+	if not mode_button:
+		return
+	if bowl.mode == "paint":
+		mode_button.set_label("PAINT\nlight")
+	else:
+		mode_button.set_label("paint\nLIGHT")
 
 
 # Called by the mode switch's signal (connected in main.tscn).

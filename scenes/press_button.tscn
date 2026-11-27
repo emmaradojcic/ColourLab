@@ -40,9 +40,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 shape = SubResource("BoxShape3D_press")
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-billboard = 1
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.008, 0.055)
 pixel_size = 0.001
 text = "Button"
-font_size = 48
+font_size = 32
+vertical_alignment = 0
 outline_size = 8
