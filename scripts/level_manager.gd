@@ -19,6 +19,10 @@ extends Node
 # How many seconds to wait after a pass before the next colour.
 @export var next_wait: float = 2.0
 
+# Which level to start on (1 = the first). Handy for testing later
+# levels without playing through the earlier ones.
+@export var start_level: int = 1
+
 # The orb colours for each mode, left to right on the rack.
 const ORB_COLOURS = {
 	"paint": ["cyan", "magenta", "yellow"],
@@ -69,6 +73,9 @@ var finished = false
 
 
 func _ready():
+	# Levels count from 1 in the Inspector but from 0 in the LEVELS list.
+	# clamp() keeps it in range if someone types a level that doesn't exist.
+	level_index = clamp(start_level - 1, 0, LEVELS.size() - 1)
 	show_current_target()
 	update_mode_label()
 
