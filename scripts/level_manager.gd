@@ -59,6 +59,19 @@ const LEVELS = [
 			{"name": "White", "amounts": {"red": 1, "green": 1, "blue": 1}},
 		],
 	},
+	{
+		# This level swaps back and forth, so each target says its own mode.
+		# Red paint is magenta + yellow and green paint is cyan + yellow,
+		# so red + green paint is cyan + magenta + 2 yellow: a muddy olive.
+		"title": "Level 4: Light vs paint",
+		"mode": "light",
+		"targets": [
+			{"name": "Red + green light", "mode": "light", "amounts": {"red": 1, "green": 1}},
+			{"name": "Red + green paint", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 2}},
+			{"name": "All three lights", "mode": "light", "amounts": {"red": 1, "green": 1, "blue": 1}},
+			{"name": "All three paints", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 1}},
+		],
+	},
 ]
 
 # Which level and which target in that level we are on (counting from 0).
@@ -84,10 +97,12 @@ func _ready():
 func show_current_target():
 	var level = LEVELS[level_index]
 	var target = level["targets"][target_index]
-	# Switch the bowl and orbs over if this level uses different rules.
-	if bowl.mode != level["mode"]:
-		set_mode(level["mode"])
-	target_display.show_target(target["name"], target["amounts"], level["mode"])
+	# A target can have its own mode. If not, it uses the level's mode.
+	var mode = target.get("mode", level["mode"])
+	# Switch the bowl and orbs over if this target uses different rules.
+	if bowl.mode != mode:
+		set_mode(mode)
+	target_display.show_target(target["name"], target["amounts"], mode)
 	# e.g. "Level 1: Paint primaries  (2/3)"
 	var counter = "  (" + str(target_index + 1) + "/" + str(level["targets"].size()) + ")"
 	target_display.show_level(level["title"] + counter)
