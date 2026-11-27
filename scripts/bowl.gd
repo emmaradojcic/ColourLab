@@ -19,6 +19,7 @@ const EMPTY_LIGHT_COLOUR = Color(0.05, 0.05, 0.05)
 
 @onready var catcher = $Catcher
 @onready var liquid = $Liquid
+@onready var splash = $Splash
 
 # How many parts of each colour are in the bowl, e.g. {"cyan": 2}.
 var amounts = {}
@@ -32,10 +33,15 @@ var liquid_material
 # The fade that is playing right now, if any.
 var colour_tween
 
+# Our own copy of the splash settings, so we can change the droplet colour.
+var splash_material
+
 
 func _ready():
 	liquid_material = liquid.mesh.material.duplicate()
 	liquid.material_override = liquid_material
+	splash_material = splash.process_material.duplicate()
+	splash.process_material = splash_material
 
 
 func _physics_process(_delta):
@@ -52,9 +58,17 @@ func add_orb(orb):
 	amounts[orb.colour_name] = amounts.get(orb.colour_name, 0) + 1
 	print("Added ", orb.colour_name, "  bowl now has ", amounts)
 	update_liquid()
+	play_splash(Orb.COLOURS[orb.colour_name])
 	colour_added.emit(orb.colour_name)
 	# Hide the orb and send it back to its starting spot soon.
 	orb.respawn_later(orb_return_wait)
+
+
+# A burst of droplets in the colour of the orb that just landed.
+func play_splash(colour):
+	splash_material.color = colour
+	# restart() fires the one-shot burst again from the beginning.
+	splash.restart()
 
 
 # Work out the mixed colour and show it on the liquid.
