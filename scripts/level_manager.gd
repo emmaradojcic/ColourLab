@@ -23,6 +23,9 @@ extends Node
 # The answer buttons that pop up for "predict" questions.
 @export var quiz_panel: QuizPanel
 
+# The bouncing arrow that shows the player which button to press.
+@export var pointer: PointerArrow
+
 # The score you need to move on to the next colour.
 @export var pass_score: int = 90
 
@@ -38,6 +41,13 @@ const ORB_COLOURS = {
 	"paint": ["cyan", "magenta", "yellow"],
 	"light": ["red", "green", "blue"],
 }
+
+# The welcome pages shown before Level 1. Done shows the next one.
+const WELCOME = [
+	"Hello! Welcome to Colour Lab, where you will learn how to mix colours PROPERLY.",
+	"Paint and light mix in completely different ways. By the end, you'll know why!",
+	"Grab the glowing orbs, drop them in the bowl to mix them, then press Done to check.",
+]
 
 # Colours for the answer buttons in "predict" questions.
 const YELLOW = {"name": "Yellow", "colour": Color(1, 1, 0)}
@@ -157,6 +167,9 @@ var explaining = false
 # True while the level intro is showing. Done then means "Start".
 var showing_intro = false
 
+# Which welcome page is showing, or -1 once the welcome is over.
+var welcome_page = -1
+
 # True while waiting for the player to answer a "predict" question.
 var predicting = false
 
@@ -179,7 +192,35 @@ func _ready():
 	# clamp() keeps it in range if someone types a level that doesn't exist.
 	level_index = clamp(start_level - 1, 0, LEVELS.size() - 1)
 	update_mode_label()
-	start_level_intro()
+	# The welcome only shows when starting from the beginning.
+	if level_index == 0:
+		welcome_page = 0
+		show_welcome_page()
+	else:
+		start_level_intro()
+
+
+# Change the words on the Done button. When it says Next, Play or Start,
+# the player has to press it to carry on, so point the arrow at it.
+func set_done_label(text):
+	done_button.set_label(text)
+	if text in ["Next", "Play", "Start"]:
+		pointer.point_at(done_button)
+	else:
+		pointer.stop()
+
+
+# Type out one welcome page, then let the player press Next (or Play).
+func show_welcome_page():
+	# Ignore Done until the page has finished typing.
+	moving_on = true
+	set_done_label("...")
+	await target_display.show_intro("Colour Lab", "Welcome!", WELCOME[welcome_page])
+	moving_on = false
+	if welcome_page == WELCOME.size() - 1:
+		set_done_label("Play")
+	else:
+		set_done_label("Next")
 
 
 # The "show" part of a level: explain the idea and play the demo,
@@ -187,34 +228,36 @@ func _ready():
 func start_level_intro():
 	var level = LEVELS[level_index]
 	showing_intro = true
+	# Ignore the buttons until the intro has finished.
+	moving_on = true
+	set_done_label("...")
 	if bowl.mode != level["mode"]:
 		set_mode(level["mode"])
 	bowl.empty()
 
 	if level.has("demo"):
-		target_display.show_intro(level["title"], "Watch:", level["intro"])
+		await target_display.show_intro(level["title"], "Watch:", level["intro"])
 		await play_demo(level["demo"])
-		target_display.show_result(level["demo_says"])
+		await target_display.type_text(target_display.result_label, level["demo_says"])
 		target_display.show_heading("Your turn! Press Start")
 	else:
-		target_display.show_intro(level["title"], "Get ready:", level["intro"])
-		target_display.show_result("Press Start when you're ready.")
-	done_button.set_label("Start")
+		await target_display.show_intro(level["title"], "Get ready:", level["intro"])
+		await target_display.type_text(target_display.result_label, "Press Start when you're ready.")
+	moving_on = false
+	set_done_label("Start")
 
 
 # Fly each orb in the list into the bowl, one after another.
 func play_demo(colour_names):
-	# Ignore the buttons while the demo plays.
-	moving_on = true
-	# A short pause so the player can read the sign first.
+	# A pause so the player can finish reading before anything moves.
 	await get_tree().create_timer(1.5).timeout
 	for colour_name in colour_names:
 		var orb = find_orb(colour_name)
 		if orb:
 			await orb.fly_to(bowl.liquid.global_position + Vector3(0, 0.03, 0))
 			bowl.add_orb(orb)
-			await get_tree().create_timer(0.6).timeout
-	moving_on = false
+			# Time to see the colour change before the next orb.
+			await get_tree().create_timer(1.5).timeout
 
 
 # The orb on the rack that is this colour right now, or null.
@@ -237,7 +280,7 @@ func _on_quiz_answered(index):
 	predicted_right = index == predict["answer"]
 	var guess = predict["choices"][index]["name"]
 	target_display.show_heading("Mix it and find out:")
-	target_display.show_hint("You said " + guess + ". Now make it in the bowl and see!")
+	target_display.type_text(target_display.hint_label, "You said " + guess + ". Now make it in the bowl and see!")
 
 
 # Put the current level's current target on the sign.
@@ -251,18 +294,20 @@ func show_current_target():
 		set_mode(mode)
 	target_display.show_target(target["name"], target["amounts"], mode)
 
-	predicted_right = null
-	if target.has("predict"):
-		predicting = true
-		target_display.show_prediction(target["predict"]["question"])
-		quiz_panel.ask(target["predict"]["choices"])
-
 	# Start the clock at the first colour of a timed level.
 	if is_timed_level() and target_index == 0:
 		challenge_total = 0
 		challenge_timer.start(level["time_limit"])
 
 	update_level_label()
+
+	# Ask a "predict" question first if this target has one. The answer
+	# buttons pop up once the question has finished typing.
+	predicted_right = null
+	if target.has("predict"):
+		predicting = true
+		await target_display.show_prediction(target["predict"]["question"])
+		quiz_panel.ask(target["predict"]["choices"])
 
 
 # Show the level, how far through it we are, and the time left if timed,
@@ -331,7 +376,7 @@ func update_mode_label():
 
 # Called by the mode switch's signal (connected in main.tscn).
 func _on_mode_button_pressed(_button):
-	if moving_on or explaining or showing_intro or predicting:
+	if moving_on or explaining or showing_intro or predicting or welcome_page >= 0:
 		return
 	if bowl.mode == "paint":
 		set_mode("light")
@@ -346,17 +391,26 @@ func _on_mode_button_pressed(_button):
 func _on_done_button_pressed(_button):
 	if moving_on or finished or predicting:
 		return
+	# Next welcome page, or on to Level 1 after the last one.
+	if welcome_page >= 0:
+		welcome_page += 1
+		if welcome_page < WELCOME.size():
+			show_welcome_page()
+		else:
+			welcome_page = -1
+			start_level_intro()
+		return
 	# The player has watched the intro and wants to start.
 	if showing_intro:
 		showing_intro = false
-		done_button.set_label("Done")
+		set_done_label("Done")
 		bowl.empty()
 		show_current_target()
 		return
 	# The player has read the explanation and wants the next colour.
 	if explaining:
 		explaining = false
-		done_button.set_label("Done")
+		set_done_label("Done")
 		next_target()
 		return
 	check_mix()
@@ -437,9 +491,9 @@ func show_explanation():
 			target_display.show_heading("You predicted it!")
 		else:
 			target_display.show_heading("Surprise!")
-	target_display.show_hint(target.get("why", "Well done!"))
+	target_display.type_text(target_display.hint_label, target.get("why", "Well done!"))
 	explaining = true
-	done_button.set_label("Next")
+	set_done_label("Next")
 
 
 # A tip that points the player towards the target colour.

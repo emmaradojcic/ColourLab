@@ -3,6 +3,12 @@ extends Node3D
 
 # A sign that shows the colour the player should try to make.
 
+# Sent when the typewriter has finished writing.
+signal typing_done
+
+# How many letters per second the typewriter writes.
+@export var type_speed: float = 20.0
+
 # The name shown under the colour, e.g. "Green".
 @export var target_name: String = "Green"
 
@@ -29,6 +35,12 @@ var swatch_material
 # into the space the swatch leaves, then it goes back here.
 var hint_home_y
 
+# The typewriter: the tween that writes, which label it is writing
+# into, and the full text it will end up showing.
+var type_tween
+var typing_label = null
+var typing_text = ""
+
 
 func _ready():
 	swatch_material = swatch.mesh.material.duplicate()
@@ -42,6 +54,7 @@ func show_target(new_name, new_amounts, new_mode = "paint"):
 	target_name = new_name
 	target_amounts = new_amounts
 	target_mode = new_mode
+	finish_typing()
 	# Use the same maths as the bowl, so the target is always possible.
 	target_colour = ColourMixer.mix(target_amounts, target_mode)
 	swatch_material.albedo_color = target_colour
@@ -55,26 +68,60 @@ func show_target(new_name, new_amounts, new_mode = "paint"):
 	hint_label.text = ""
 
 
-# Show the start of a level: what it is about, before any target.
+# Clear the sign for a welcome page or a level intro, then type the
+# text out. Use await to wait until it has finished typing.
 func show_intro(level_title, heading, text):
+	finish_typing()
 	level_label.text = level_title
 	title_label.text = heading
 	swatch.visible = false
 	name_label.text = ""
 	result_label.text = ""
-	hint_label.text = text
 	# Use the empty space where the swatch was.
 	hint_label.position.y = 0.13
+	await type_text(hint_label, text)
 
 
 # Ask the player to predict. The swatch is hidden, because it would
-# give the answer away.
+# give the answer away. Use await to wait until it has finished typing.
 func show_prediction(question):
+	finish_typing()
 	title_label.text = "Predict!"
 	swatch.visible = false
 	result_label.text = ""
-	hint_label.text = question
 	hint_label.position.y = 0.13
+	await type_text(hint_label, question)
+
+
+# Write text into a label one letter at a time, like a typewriter.
+# Use await to wait until it has finished.
+func type_text(label, text):
+	finish_typing()
+	typing_label = label
+	typing_text = text
+	label.text = ""
+	type_tween = create_tween()
+	# tween_method calls type_step over and over with a number that
+	# counts up from 0 to the length of the text.
+	type_tween.tween_method(type_step, 0, text.length(), text.length() / type_speed)
+	type_tween.finished.connect(finish_typing)
+	await typing_done
+
+
+# Show the first "count" letters of the text being typed.
+func type_step(count):
+	typing_label.text = typing_text.left(int(count))
+
+
+# Stop typing and show the whole text straight away.
+func finish_typing():
+	if typing_label == null:
+		return
+	if type_tween:
+		type_tween.kill()
+	typing_label.text = typing_text
+	typing_label = null
+	typing_done.emit()
 
 
 # Show the target colour again once the player has made it.
@@ -90,11 +137,13 @@ func show_heading(text):
 
 # Show how well the player did, under the sign.
 func show_result(text):
+	finish_typing()
 	result_label.text = text
 
 
 # Show a tip under the score, e.g. "Try adding more yellow."
 func show_hint(text):
+	finish_typing()
 	hint_label.text = text
 
 
