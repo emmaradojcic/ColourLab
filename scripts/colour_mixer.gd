@@ -7,12 +7,33 @@ class_name ColourMixer
 
 # Mix paint (subtractive). Paint primaries are cyan, magenta and yellow.
 # Each part of paint soaks up some light, so mixing makes colours darker.
+# White and black paint make tints and shades: see the end of this function.
 static func mix_paint(amounts):
 	var cyan = amounts.get("cyan", 0)
 	var magenta = amounts.get("magenta", 0)
 	var yellow = amounts.get("yellow", 0)
+	var white = amounts.get("white", 0)
+	var black = amounts.get("black", 0)
 
-	# Empty bowl: nothing to mix.
+	# First mix just the coloured paint.
+	var colour = mix_cmy(cyan, magenta, yellow)
+
+	# Then add the white and black. Every orb is one part, so if white
+	# is 1 part out of 3, the colour moves 1/3 of the way to white.
+	# 1 magenta + 1 yellow + 2 white is half red, half white: pink.
+	var colour_parts = cyan + magenta + yellow
+	var total = colour_parts + white + black
+	if total == 0:
+		return Color.WHITE
+	var colour_share = colour_parts / float(total)
+	var white_share = white / float(total)
+	var black_share = black / float(total)
+	return colour * colour_share + Color.WHITE * white_share + Color.BLACK * black_share
+
+
+# Mix cyan, magenta and yellow paint, with no white or black.
+static func mix_cmy(cyan, magenta, yellow):
+	# No coloured paint: nothing to mix.
 	var biggest = max(cyan, magenta, yellow)
 	if biggest == 0:
 		return Color.WHITE

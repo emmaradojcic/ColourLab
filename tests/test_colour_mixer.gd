@@ -16,6 +16,14 @@ func _ready():
 	check("just cyan = cyan", {"cyan": 3}, Color(0, 1, 1))
 	check("empty bowl = white", {}, Color(1, 1, 1))
 
+	print("--- Tints and shades tests ---")
+	check("red + 2 white = pink", {"magenta": 1, "yellow": 1, "white": 2}, Color(1, 0.5, 0.5))
+	check("blue + 2 black = navy", {"cyan": 1, "magenta": 1, "black": 2}, Color(0, 0, 0.5))
+	check("orange + black = brown", {"yellow": 2, "magenta": 1, "black": 1}, Color(0.75, 0.375, 0))
+	check("white + black = grey", {"white": 1, "black": 1}, Color(0.5, 0.5, 0.5))
+	check("just white = white", {"white": 3}, Color(1, 1, 1))
+	check("just black = black", {"black": 1}, Color(0, 0, 0))
+
 	print("--- Light mixing tests ---")
 	check_light("red + green = yellow", {"red": 1, "green": 1}, Color(1, 1, 0))
 	check_light("green + blue = cyan", {"green": 1, "blue": 1}, Color(0, 1, 1))
