@@ -20,14 +20,20 @@ var target_colour: Color
 @onready var result_label = $ResultLabel
 @onready var hint_label = $HintLabel
 @onready var level_label = $LevelLabel
+@onready var title_label = $TitleLabel
 
 # Our own copy of the swatch material, so we can change its colour.
 var swatch_material
+
+# Where the hint text normally sits. The level intro moves it up
+# into the space the swatch leaves, then it goes back here.
+var hint_home_y
 
 
 func _ready():
 	swatch_material = swatch.mesh.material.duplicate()
 	swatch.material_override = swatch_material
+	hint_home_y = hint_label.position.y
 	show_target(target_name, target_amounts)
 
 
@@ -39,10 +45,31 @@ func show_target(new_name, new_amounts, new_mode = "paint"):
 	# Use the same maths as the bowl, so the target is always possible.
 	target_colour = ColourMixer.mix(target_amounts, target_mode)
 	swatch_material.albedo_color = target_colour
+	# Put back what the level intro hid or changed.
+	swatch.visible = true
+	title_label.text = "Make this colour:"
+	hint_label.position.y = hint_home_y
 	name_label.text = target_name
 	# A new target means the old result and hint no longer apply.
 	result_label.text = ""
 	hint_label.text = ""
+
+
+# Show the start of a level: what it is about, before any target.
+func show_intro(level_title, heading, text):
+	level_label.text = level_title
+	title_label.text = heading
+	swatch.visible = false
+	name_label.text = ""
+	result_label.text = ""
+	hint_label.text = text
+	# Use the empty space where the swatch was.
+	hint_label.position.y = 0.13
+
+
+# Change the heading at the top of the sign, e.g. "Watch:".
+func show_heading(text):
+	title_label.text = text
 
 
 # Show how well the player did, under the sign.

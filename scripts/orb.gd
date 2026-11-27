@@ -73,6 +73,22 @@ func set_shown(shown):
 	enabled = shown
 
 
+# Fly the orb by itself from its home to a spot, used for the
+# "watch this" demo at the start of a level. Wait for it with await.
+func fly_to(target_position):
+	# Start from home and visible, even if it was just used.
+	respawn()
+	# Stop hands grabbing it in mid-air.
+	enabled = false
+	var above = target_position + Vector3(0, 0.25, 0)
+	var tween = create_tween()
+	# Up and over the bowl, slowing down at the top...
+	tween.tween_property(self, "global_position", above, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# ...then drop in, speeding up like it's falling.
+	tween.tween_property(self, "global_position", target_position, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tween.finished
+
+
 # True when the orb is falling or rolling freely.
 # It is not loose while held or while floating at home (both are frozen).
 func is_loose():

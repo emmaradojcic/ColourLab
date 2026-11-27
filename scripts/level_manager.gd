@@ -39,10 +39,16 @@ const ORB_COLOURS = {
 # Every level, in order. "mode" says whether it uses paint or light.
 # Each target is a recipe: how many parts of each colour make it.
 # "why" explains the result once the player has made it.
+# "intro" is shown at the start of the level, and "demo" is a list of
+# orbs that fly into the bowl by themselves to show the idea.
+# "demo_says" sums up what the demo showed.
 const LEVELS = [
 	{
 		"title": "Level 1: Paint primaries",
 		"mode": "paint",
+		"intro": "Paint soaks up light. Cyan, magenta and yellow each soak up one colour. Watch cyan and magenta mix...",
+		"demo": ["cyan", "magenta"],
+		"demo_says": "Cyan + magenta = blue!",
 		"targets": [
 			{"name": "Green", "amounts": {"cyan": 1, "yellow": 1}, "why": "Cyan paint soaks up red and yellow soaks up blue. Only green is left to bounce back."},
 			{"name": "Red", "amounts": {"magenta": 1, "yellow": 1}, "why": "Magenta soaks up green and yellow soaks up blue. Only red is left to bounce back."},
@@ -52,6 +58,9 @@ const LEVELS = [
 	{
 		"title": "Level 2: Amounts",
 		"mode": "paint",
+		"intro": "Every orb is one part. Watch what happens to red when more and more yellow goes in...",
+		"demo": ["magenta", "yellow", "yellow"],
+		"demo_says": "More yellow made it orange!",
 		"targets": [
 			{"name": "Orange", "amounts": {"yellow": 2, "magenta": 1}, "why": "Half as much magenta soaks up only half the green. Red plus half green looks orange."},
 			{"name": "Redder orange", "amounts": {"yellow": 3, "magenta": 2}, "why": "More magenta soaks up more of the green, so the orange moves towards red."},
@@ -60,6 +69,9 @@ const LEVELS = [
 	{
 		"title": "Level 3: Light primaries",
 		"mode": "light",
+		"intro": "Now the bowl mixes LIGHT, like a screen. Light adds up, so mixing makes colours brighter. Watch...",
+		"demo": ["red", "blue"],
+		"demo_says": "Red + blue light = magenta!",
 		"targets": [
 			{"name": "Yellow", "amounts": {"red": 1, "green": 1}, "why": "Light adds up! Red light plus green light makes yellow. Paint could never do that."},
 			{"name": "Cyan", "amounts": {"green": 1, "blue": 1}, "why": "Green light plus blue light makes cyan, one of the paint primaries!"},
@@ -73,6 +85,7 @@ const LEVELS = [
 		# so red + green paint is cyan + magenta + 2 yellow: a muddy olive.
 		"title": "Level 4: Light vs paint",
 		"mode": "light",
+		"intro": "Same colours, different rules! Make each mix as light, then as paint, and compare what you get.",
 		"targets": [
 			{"name": "Red + green light", "mode": "light", "amounts": {"red": 1, "green": 1}, "why": "Light ADDS: red and green light together make a bright yellow."},
 			{"name": "Red + green paint", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 2}, "why": "Paint TAKES AWAY: red and green paint soak up most of the light, leaving muddy olive."},
@@ -84,6 +97,9 @@ const LEVELS = [
 		# White makes a colour lighter (a tint), black makes it darker (a shade).
 		"title": "Level 5: Tints and shades",
 		"mode": "paint",
+		"intro": "White makes a colour lighter: a TINT. Black makes it darker: a SHADE. Watch white go into cyan...",
+		"demo": ["cyan", "white"],
+		"demo_says": "Cyan + white = light cyan!",
 		"targets": [
 			{"name": "Pink", "amounts": {"magenta": 1, "yellow": 1, "white": 2}, "why": "Adding white makes a TINT. Half red, half white gives a lighter red: pink."},
 			{"name": "Navy", "amounts": {"cyan": 1, "magenta": 1, "black": 2}, "why": "Adding black makes a SHADE. Blue with black mixed in becomes dark navy."},
@@ -96,6 +112,7 @@ const LEVELS = [
 		# for that colour and moves on, and the scores are added up.
 		"title": "Level 6: Final challenge",
 		"mode": "paint",
+		"intro": "5 colours, 2 minutes, one try each. Paint, light, tints and shades: use everything you learned!",
 		"time_limit": 120,
 		"targets": [
 			{"name": "Purple", "mode": "paint", "amounts": {"cyan": 1, "magenta": 2}},
@@ -117,6 +134,9 @@ var moving_on = false
 # True while the "why" explanation is showing. Done then means "Next".
 var explaining = false
 
+# True while the level intro is showing. Done then means "Start".
+var showing_intro = false
+
 # True once every level is finished.
 var finished = false
 
@@ -131,8 +151,51 @@ func _ready():
 	# Levels count from 1 in the Inspector but from 0 in the LEVELS list.
 	# clamp() keeps it in range if someone types a level that doesn't exist.
 	level_index = clamp(start_level - 1, 0, LEVELS.size() - 1)
-	show_current_target()
 	update_mode_label()
+	start_level_intro()
+
+
+# The "show" part of a level: explain the idea and play the demo,
+# then wait for the player to press Start.
+func start_level_intro():
+	var level = LEVELS[level_index]
+	showing_intro = true
+	if bowl.mode != level["mode"]:
+		set_mode(level["mode"])
+	bowl.empty()
+
+	if level.has("demo"):
+		target_display.show_intro(level["title"], "Watch:", level["intro"])
+		await play_demo(level["demo"])
+		target_display.show_result(level["demo_says"])
+		target_display.show_heading("Your turn! Press Start")
+	else:
+		target_display.show_intro(level["title"], "Get ready:", level["intro"])
+		target_display.show_result("Press Start when you're ready.")
+	done_button.set_label("Start")
+
+
+# Fly each orb in the list into the bowl, one after another.
+func play_demo(colour_names):
+	# Ignore the buttons while the demo plays.
+	moving_on = true
+	# A short pause so the player can read the sign first.
+	await get_tree().create_timer(1.5).timeout
+	for colour_name in colour_names:
+		var orb = find_orb(colour_name)
+		if orb:
+			await orb.fly_to(bowl.liquid.global_position + Vector3(0, 0.03, 0))
+			bowl.add_orb(orb)
+			await get_tree().create_timer(0.6).timeout
+	moving_on = false
+
+
+# The orb on the rack that is this colour right now, or null.
+func find_orb(colour_name):
+	for orb in orbs + paint_only_orbs:
+		if orb.colour_name == colour_name:
+			return orb
+	return null
 
 
 # Put the current level's current target on the sign.
@@ -220,7 +283,7 @@ func update_mode_label():
 
 # Called by the mode switch's signal (connected in main.tscn).
 func _on_mode_button_pressed(_button):
-	if moving_on or explaining:
+	if moving_on or explaining or showing_intro:
 		return
 	if bowl.mode == "paint":
 		set_mode("light")
@@ -234,6 +297,13 @@ func _on_mode_button_pressed(_button):
 # Called by the Done button's signal (connected in main.tscn).
 func _on_done_button_pressed(_button):
 	if moving_on or finished:
+		return
+	# The player has watched the intro and wants to start.
+	if showing_intro:
+		showing_intro = false
+		done_button.set_label("Done")
+		bowl.empty()
+		show_current_target()
 		return
 	# The player has read the explanation and wants the next colour.
 	if explaining:
@@ -264,7 +334,11 @@ func next_target():
 		target_display.show_hint("")
 		return
 
-	show_current_target()
+	# A new level starts with its intro, the rest go straight to the target.
+	if target_index == 0:
+		start_level_intro()
+	else:
+		show_current_target()
 
 
 # Compare the bowl with the target and show a score.
