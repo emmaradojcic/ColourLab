@@ -61,6 +61,18 @@ func change_colour(new_name):
 	respawn()
 
 
+# Show or hide the orb. White and black are only used with paint,
+# so they hide in light mode.
+func set_shown(shown):
+	if is_picked_up():
+		drop()
+	# Send it home first. This also stops any respawn countdown, so a
+	# hidden orb can't pop back by itself.
+	respawn()
+	visible = shown
+	enabled = shown
+
+
 # True when the orb is falling or rolling freely.
 # It is not loose while held or while floating at home (both are frozen).
 func is_loose():

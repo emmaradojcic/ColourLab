@@ -10,6 +10,10 @@ extends Node
 # The orbs on the rack, left to right. They change colour with the mode.
 @export var orbs: Array[Orb]
 
+# The white and black orbs. They only make sense with paint,
+# so they hide in light mode.
+@export var paint_only_orbs: Array[Orb]
+
 # The button that flips the bowl between paint and light.
 @export var mode_button: PressButton
 
@@ -72,6 +76,17 @@ const LEVELS = [
 			{"name": "All three paints", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 1}},
 		],
 	},
+	{
+		# White makes a colour lighter (a tint), black makes it darker (a shade).
+		"title": "Level 5: Tints and shades",
+		"mode": "paint",
+		"targets": [
+			{"name": "Pink", "amounts": {"magenta": 1, "yellow": 1, "white": 2}},
+			{"name": "Navy", "amounts": {"cyan": 1, "magenta": 1, "black": 2}},
+			{"name": "Brown", "amounts": {"yellow": 2, "magenta": 1, "black": 1}},
+			{"name": "Grey", "amounts": {"white": 1, "black": 1}},
+		],
+	},
 ]
 
 # Which level and which target in that level we are on (counting from 0).
@@ -114,6 +129,8 @@ func set_mode(new_mode):
 	var colour_names = ORB_COLOURS[new_mode]
 	for i in orbs.size():
 		orbs[i].change_colour(colour_names[i])
+	for orb in paint_only_orbs:
+		orb.set_shown(new_mode == "paint")
 	update_mode_label()
 
 

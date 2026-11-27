@@ -5,10 +5,10 @@ albedo_color = Color(0.18, 0.18, 0.2, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_base"]
 material = SubResource("StandardMaterial3D_rack")
-size = Vector3(0.46, 0.03, 0.16)
+size = Vector3(0.66, 0.03, 0.16)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_base"]
-size = Vector3(0.46, 0.03, 0.16)
+size = Vector3(0.66, 0.03, 0.16)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_post"]
 material = SubResource("StandardMaterial3D_rack")
@@ -30,26 +30,42 @@ mesh = SubResource("BoxMesh_base")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
 shape = SubResource("BoxShape3D_base")
 
-[node name="PostLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.82, 0)
+[node name="Post1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.82, 0)
 mesh = SubResource("CylinderMesh_post")
 
-[node name="PostMiddle" type="MeshInstance3D" parent="."]
+[node name="Post2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.82, 0)
+mesh = SubResource("CylinderMesh_post")
+
+[node name="Post3" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
 mesh = SubResource("CylinderMesh_post")
 
-[node name="PostRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.82, 0)
+[node name="Post4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.82, 0)
 mesh = SubResource("CylinderMesh_post")
 
-[node name="PostLeftCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.82, 0)
+[node name="Post5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.82, 0)
+mesh = SubResource("CylinderMesh_post")
+
+[node name="Post1Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.82, 0)
 shape = SubResource("CylinderShape3D_post")
 
-[node name="PostMiddleCollision" type="CollisionShape3D" parent="."]
+[node name="Post2Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.82, 0)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="Post3Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
 shape = SubResource("CylinderShape3D_post")
 
-[node name="PostRightCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.82, 0)
+[node name="Post4Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.82, 0)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="Post5Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.82, 0)
 shape = SubResource("CylinderShape3D_post")
