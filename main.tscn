@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/orb_rack.tscn" id="13_rack"]
 [ext_resource type="PackedScene" path="res://scenes/quiz_panel.tscn" id="14_quiz"]
 [ext_resource type="PackedScene" path="res://scenes/pointer_arrow.tscn" id="15_pointer"]
+[ext_resource type="PackedScene" path="res://scenes/light_corner.tscn" id="16_light"]
 
 [sub_resource type="Environment" id="Environment_bs02e"]
 glow_enabled = true
@@ -57,6 +58,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.1)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1988570641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02439797, 0.3421688, 0)
+light_cull_mask = 4294967293
+
+[node name="LightCorner" parent="." instance=ExtResource("16_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, -0.45)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=931631666]
 environment = SubResource("Environment_bs02e")

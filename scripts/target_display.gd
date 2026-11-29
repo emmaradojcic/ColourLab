@@ -27,6 +27,7 @@ var target_colour: Color
 @onready var hint_label = $HintLabel
 @onready var level_label = $LevelLabel
 @onready var title_label = $TitleLabel
+@onready var compare = $Compare
 
 # Our own copy of the swatch material, so we can change its colour.
 var swatch_material
@@ -60,6 +61,7 @@ func show_target(new_name, new_amounts, new_mode = "paint"):
 	swatch_material.albedo_color = target_colour
 	# Put back what the level intro hid or changed.
 	swatch.visible = true
+	compare.visible = false
 	title_label.text = "Make this colour:"
 	hint_label.position.y = hint_home_y
 	name_label.text = target_name
@@ -75,6 +77,7 @@ func show_intro(level_title, heading, text):
 	level_label.text = level_title
 	title_label.text = heading
 	swatch.visible = false
+	compare.visible = false
 	name_label.text = ""
 	result_label.text = ""
 	# Use the empty space where the swatch was.
@@ -91,6 +94,38 @@ func show_prediction(question):
 	result_label.text = ""
 	hint_label.position.y = 0.13
 	await type_text(hint_label, question)
+
+
+# Show colours side by side, made with light and with paint, then type
+# out what they show. Each row has a "name" and a "light" and "paint"
+# recipe. Use await to wait until it has finished typing.
+func show_comparison(heading, rows, text):
+	finish_typing()
+	title_label.text = heading
+	swatch.visible = false
+	name_label.text = ""
+	result_label.text = ""
+	hint_label.text = ""
+	compare.visible = true
+	for i in rows.size():
+		var row = rows[i]
+		# The nodes are called Row1Name, Row1Light, Row2Name and so on.
+		var number = str(i + 1)
+		compare.get_node("Row" + number + "Name").text = row["name"]
+		set_quad_colour(compare.get_node("Row" + number + "Light"), ColourMixer.mix(row["light"], "light"))
+		set_quad_colour(compare.get_node("Row" + number + "Paint"), ColourMixer.mix(row["paint"], "paint"))
+	# The text goes under the colours.
+	hint_label.position.y = -0.175
+	await type_text(hint_label, text)
+
+
+# Give a small square its own flat colour.
+func set_quad_colour(quad, colour):
+	var material = StandardMaterial3D.new()
+	# Unshaded, so the colour looks the same whatever the lighting.
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = colour
+	quad.material_override = material
 
 
 # Write text into a label one letter at a time, like a typewriter.

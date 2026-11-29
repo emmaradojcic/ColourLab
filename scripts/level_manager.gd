@@ -65,6 +65,7 @@ const NAVY = {"name": "Navy", "colour": Color(0, 0, 0.5)}
 # "intro" is shown at the start of the level, and "demo" is a list of
 # orbs that fly into the bowl by themselves to show the idea.
 # "demo_says" sums up what the demo showed.
+# "summary" is shown when the level is finished, comparing light and paint.
 # "predict" asks a question before the player mixes. "answer" is which
 # of the three choices is right (0, 1 or 2).
 const LEVELS = [
@@ -121,6 +122,14 @@ const LEVELS = [
 			{"name": "All three paints", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 1},
 				"predict": {"question": "What will cyan + magenta + yellow paint make?", "choices": [WHITE, BLACK, GREY], "answer": 1}, "why": "More paint makes it darker: all three paints soak up every colour, so you get black."},
 		],
+		# Shown when the level is finished: every pair side by side.
+		"summary": {
+			"text": "Light ADDS, so mixing makes it brighter. Paint TAKES AWAY, so mixing makes it darker.",
+			"rows": [
+				{"name": "Red + green", "light": {"red": 1, "green": 1}, "paint": {"cyan": 1, "magenta": 1, "yellow": 2}},
+				{"name": "All three", "light": {"red": 1, "green": 1, "blue": 1}, "paint": {"cyan": 1, "magenta": 1, "yellow": 1}},
+			],
+		},
 	},
 	{
 		# White makes a colour lighter (a tint), black makes it darker (a shade).
@@ -169,6 +178,9 @@ var showing_intro = false
 
 # Which welcome page is showing, or -1 once the welcome is over.
 var welcome_page = -1
+
+# True while a level's summary is showing. Done then means "Next".
+var showing_summary = false
 
 # True while waiting for the player to answer a "predict" question.
 var predicting = false
@@ -376,7 +388,7 @@ func update_mode_label():
 
 # Called by the mode switch's signal (connected in main.tscn).
 func _on_mode_button_pressed(_button):
-	if moving_on or explaining or showing_intro or predicting or welcome_page >= 0:
+	if moving_on or explaining or showing_intro or predicting or showing_summary or welcome_page >= 0:
 		return
 	if bowl.mode == "paint":
 		set_mode("light")
@@ -407,6 +419,12 @@ func _on_done_button_pressed(_button):
 		bowl.empty()
 		show_current_target()
 		return
+	# The player has read the summary and wants the next level.
+	if showing_summary:
+		showing_summary = false
+		set_done_label("Done")
+		start_next_level()
+		return
 	# The player has read the explanation and wants the next colour.
 	if explaining:
 		explaining = false
@@ -421,26 +439,45 @@ func _on_done_button_pressed(_button):
 func next_target():
 	bowl.empty()
 	target_index += 1
-	if target_index >= LEVELS[level_index]["targets"].size():
-		# The final challenge ends the game with a total score.
-		if is_timed_level():
-			finish_challenge(false)
-			return
-		level_index += 1
-		target_index = 0
+	if target_index < LEVELS[level_index]["targets"].size():
+		show_current_target()
+		return
 
+	# That was the last target in this level.
+	# The final challenge ends the game with a total score.
+	if is_timed_level():
+		finish_challenge(false)
+		return
+	# Some levels sum up what they taught before moving on.
+	if LEVELS[level_index].has("summary"):
+		show_summary()
+		return
+	start_next_level()
+
+
+# Show the level's summary, then wait for the player to press Next.
+func show_summary():
+	var summary = LEVELS[level_index]["summary"]
+	showing_summary = true
+	# Ignore Done until the summary has finished typing.
+	moving_on = true
+	set_done_label("...")
+	await target_display.show_comparison("Light vs paint:", summary["rows"], summary["text"])
+	moving_on = false
+	set_done_label("Next")
+
+
+# Move on to the next level and play its intro.
+func start_next_level():
+	level_index += 1
+	target_index = 0
 	if level_index >= LEVELS.size():
 		finished = true
 		target_display.show_level("All levels done!")
 		target_display.show_result("You finished every level!")
 		target_display.show_hint("")
 		return
-
-	# A new level starts with its intro, the rest go straight to the target.
-	if target_index == 0:
-		start_level_intro()
-	else:
-		show_current_target()
+	start_level_intro()
 
 
 # Compare the bowl with the target and show a score.
