@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/bowl.gd" id="1_bowl"]
+[ext_resource type="Shader" path="res://shaders/liquid.gdshader" id="2_liquid"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bowl"]
 albedo_color = Color(0.94, 0.92, 0.87, 1)
@@ -29,12 +30,12 @@ top_radius = 0.185
 bottom_radius = 0.105
 height = 0.16
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_liquid"]
-shading_mode = 0
-albedo_color = Color(0.6, 0.6, 0.6, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_liquid"]
+shader = ExtResource("2_liquid")
+shader_parameter/liquid_colour = Color(0.6, 0.6, 0.6, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_liquid"]
-material = SubResource("StandardMaterial3D_liquid")
+material = SubResource("ShaderMaterial_liquid")
 top_radius = 0.121
 bottom_radius = 0.121
 height = 0.005

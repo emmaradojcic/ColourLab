@@ -102,7 +102,8 @@ func update_liquid():
 
 	# Fade smoothly from the current colour to the new one.
 	colour_tween = create_tween()
-	colour_tween.tween_property(liquid_material, "albedo_color", mixed_colour, colour_fade_time)
+	# The liquid uses shaders/liquid.gdshader, so we fade its liquid_colour setting.
+	colour_tween.tween_property(liquid_material, "shader_parameter/liquid_colour", mixed_colour, colour_fade_time)
 
 
 # The colour of what is in the bowl right now.
