@@ -271,6 +271,8 @@ func start_level_intro():
 	moving_on = true
 	set_done_label("...")
 	bowl.empty()
+	# Put any torches left on the wall back on the rack.
+	light_wall.stop_challenge()
 	# The intro is read with the sign in front of you.
 	target_display.slide_to(sign_front)
 
@@ -408,7 +410,7 @@ func show_current_target():
 		await target_display.show_prediction(target["predict"]["question"])
 		quiz_panel.ask(target["predict"]["choices"])
 	elif is_light_target():
-		start_light_challenge("Pick up the torches and shine them on the wall in front of you!")
+		start_light_challenge("Aim a torch at the wall and let go: it stays put, so you can aim the next one!")
 
 
 # Show the level, how far through it we are, and the time left if timed,

@@ -4,19 +4,19 @@ extends XRToolsPickable
 # A coloured torch the player can pick up and point at the wall.
 # Its beam is a SpotLight3D. Where beams overlap, Godot adds the lights
 # together, so red + green really does make yellow on the wall.
+#
+# When the player lets go, the torch stays frozen where they left it
+# (Release Mode is "Frozen" in torch.tscn), still shining. So they can
+# aim one torch, let go, then aim the next one.
 
 # The colour of this torch's light. Light primaries only.
 @export_enum("red", "green", "blue") var colour_name: String = "red"
 
-# How many seconds a dropped torch waits before going back to its stand.
-@export var drop_wait: float = 3.0
-
-# Where the torch rests on its stand.
+# Where the torch rests on the rack.
 var home_transform: Transform3D
 
 @onready var beam = $Beam
 @onready var lens = $Lens
-@onready var respawn_timer = $RespawnTimer
 
 
 func _ready():
@@ -31,14 +31,11 @@ func _ready():
 	lens.material_override = material
 
 	home_transform = global_transform
-	dropped.connect(_on_dropped)
 	picked_up.connect(_on_picked_up)
-	respawn_timer.timeout.connect(respawn)
 
 
-# Put the torch back on its stand, still.
+# Put the torch back on the rack, still.
 func respawn():
-	respawn_timer.stop()
 	freeze = true
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
@@ -55,13 +52,6 @@ func set_shown(shown):
 	enabled = shown
 
 
-# When the player lets go, start the countdown to go home.
-func _on_dropped(_pickable):
-	respawn_timer.start(drop_wait)
-
-
-# If the player grabs it again, cancel the countdown.
 func _on_picked_up(_pickable):
-	respawn_timer.stop()
 	# A little tick so the player feels they have got it.
 	Haptics.pulse(get_picked_up_by_controller(), 0.3, 0.04)
