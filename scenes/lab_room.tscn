@@ -1,0 +1,493 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://textures/wood_floor.png" id="1_floor"]
+[ext_resource type="Texture2D" path="res://textures/splat_1.png" id="2_splat"]
+[ext_resource type="Texture2D" path="res://textures/splat_2.png" id="3_splat"]
+[ext_resource type="Texture2D" path="res://textures/splat_3.png" id="4_splat"]
+
+[sub_resource type="StandardMaterial3D" id="M_wall"]
+albedo_color = Color(0.93, 0.91, 0.87, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_stage"]
+albedo_color = Color(0.07, 0.07, 0.09, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_stage_floor"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="M_ceiling"]
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_frame"]
+albedo_color = Color(0.16, 0.16, 0.18, 1)
+roughness = 0.35
+metallic = 0.7
+
+[sub_resource type="StandardMaterial3D" id="M_window_frame"]
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="M_window"]
+albedo_color = Color(0.8, 0.9, 1.0, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.82, 0.92, 1.0, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="M_lamp"]
+albedo_color = Color(1, 0.97, 0.9, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.95, 0.85, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="StandardMaterial3D" id="M_neon_R"]
+albedo_color = Color(1, 0.1, 0.1, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.1, 0.1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="M_neon_G"]
+albedo_color = Color(0.1, 1, 0.2, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.1, 1, 0.2, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="M_neon_B"]
+albedo_color = Color(0.15, 0.3, 1, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.15, 0.3, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="M_floor"]
+albedo_color = Color(1, 1, 1, 1)
+roughness = 0.7
+albedo_texture = ExtResource("1_floor")
+uv1_scale = Vector3(4, 3.4, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(6.4, 5.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0"]
+size = Vector3(6.4, 0.02, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(6.4, 0.05, 5.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(6.4, 3.0, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(0.1, 3.0, 4.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(0.1, 3.0, 1.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(2.72, 0.06, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+size = Vector3(0.06, 1.42, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+size = Vector3(0.03, 1.5, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+size = Vector3(0.02, 1.0, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_9"]
+size = Vector3(0.05, 0.06, 1.52)
+
+[sub_resource type="BoxMesh" id="BoxMesh_10"]
+size = Vector3(0.08, 0.06, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_11"]
+size = Vector3(0.05, 1.12, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_12"]
+size = Vector3(0.04, 1.0, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_13"]
+size = Vector3(0.04, 0.04, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+size = Vector3(1.2, 0.03, 0.6)
+
+[sub_resource type="QuadMesh" id="QuadMesh_splat"]
+
+[sub_resource type="StandardMaterial3D" id="M_splat_0"]
+transparency = 2
+albedo_color = Color(0, 0.85, 0.95, 1)
+albedo_texture = ExtResource("2_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_1"]
+transparency = 2
+albedo_color = Color(0.95, 0.1, 0.75, 1)
+albedo_texture = ExtResource("3_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_2"]
+transparency = 2
+albedo_color = Color(1, 0.85, 0, 1)
+albedo_texture = ExtResource("4_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_3"]
+transparency = 2
+albedo_color = Color(1, 0.5, 0.05, 1)
+albedo_texture = ExtResource("2_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_4"]
+transparency = 2
+albedo_color = Color(0.15, 0.75, 0.25, 1)
+albedo_texture = ExtResource("3_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_5"]
+transparency = 2
+albedo_color = Color(0.5, 0.15, 0.85, 1)
+albedo_texture = ExtResource("4_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_6"]
+transparency = 2
+albedo_color = Color(1, 0.45, 0.6, 1)
+albedo_texture = ExtResource("2_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_7"]
+transparency = 2
+albedo_color = Color(0, 0.85, 0.95, 1)
+albedo_texture = ExtResource("3_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_8"]
+transparency = 2
+albedo_color = Color(0.95, 0.1, 0.75, 1)
+albedo_texture = ExtResource("4_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_9"]
+transparency = 2
+albedo_color = Color(1, 0.85, 0, 1)
+albedo_texture = ExtResource("2_splat")
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_splat_10"]
+transparency = 2
+albedo_color = Color(1, 0.5, 0.05, 1)
+albedo_texture = ExtResource("3_splat")
+roughness = 0.5
+
+[node name="LabRoom" type="Node3D"]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.001, 0.35)
+mesh = SubResource("PlaneMesh_floor")
+material_override = SubResource("M_floor")
+
+[node name="StageFloor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 0.01, -1.85)
+mesh = SubResource("BoxMesh_0")
+material_override = SubResource("M_stage_floor")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 3.0, 0.35)
+mesh = SubResource("BoxMesh_1")
+material_override = SubResource("M_ceiling")
+cast_shadow = 0
+
+[node name="StageWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 1.5, -2.35)
+mesh = SubResource("BoxMesh_2")
+material_override = SubResource("M_stage")
+cast_shadow = 0
+
+[node name="BackWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 1.5, 3.05)
+mesh = SubResource("BoxMesh_2")
+material_override = SubResource("M_wall")
+cast_shadow = 0
+
+[node name="LeftWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.25, 1.5, 0.85)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("M_wall")
+cast_shadow = 0
+
+[node name="LeftStageWing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.25, 1.5, -1.825)
+mesh = SubResource("BoxMesh_4")
+material_override = SubResource("M_stage")
+cast_shadow = 0
+
+[node name="RightWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 3.25, 1.5, 0.85)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("M_wall")
+cast_shadow = 0
+
+[node name="RightStageWing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 3.25, 1.5, -1.825)
+mesh = SubResource("BoxMesh_4")
+material_override = SubResource("M_stage")
+cast_shadow = 0
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 2.23, -1.97)
+mesh = SubResource("BoxMesh_5")
+material_override = SubResource("M_frame")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 0.87, -1.97)
+mesh = SubResource("BoxMesh_5")
+material_override = SubResource("M_frame")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -1.33, 1.55, -1.97)
+mesh = SubResource("BoxMesh_6")
+material_override = SubResource("M_frame")
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.33, 1.55, -1.97)
+mesh = SubResource("BoxMesh_6")
+material_override = SubResource("M_frame")
+
+[node name="NeonLeftR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -1.62, 1.55, -2.28)
+mesh = SubResource("BoxMesh_7")
+material_override = SubResource("M_neon_R")
+cast_shadow = 0
+
+[node name="NeonRightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.62, 1.55, -2.28)
+mesh = SubResource("BoxMesh_7")
+material_override = SubResource("M_neon_R")
+cast_shadow = 0
+
+[node name="NeonLeftG" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -1.74, 1.55, -2.28)
+mesh = SubResource("BoxMesh_7")
+material_override = SubResource("M_neon_G")
+cast_shadow = 0
+
+[node name="NeonRightG" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.74, 1.55, -2.28)
+mesh = SubResource("BoxMesh_7")
+material_override = SubResource("M_neon_G")
+cast_shadow = 0
+
+[node name="NeonLeftB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -1.86, 1.55, -2.28)
+mesh = SubResource("BoxMesh_7")
+material_override = SubResource("M_neon_B")
+cast_shadow = 0
+
+[node name="NeonRightB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.86, 1.55, -2.28)
+mesh = SubResource("BoxMesh_7")
+material_override = SubResource("M_neon_B")
+cast_shadow = 0
+
+[node name="Title0" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.215, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(0, 1, 1, 1)
+text = "C"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Title1" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.945, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(1, 0, 1, 1)
+text = "O"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Title2" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.675, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(1, 1, 0, 1)
+text = "L"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Title3" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.405, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(1, 0.15, 0.15, 1)
+text = "O"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Title4" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.135, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(0.15, 1, 0.3, 1)
+text = "U"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Title5" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(0.3, 0.5, 1, 1)
+text = "R"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Title7" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.675, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(0, 1, 1, 1)
+text = "L"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Title8" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.945, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(1, 0, 1, 1)
+text = "A"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Title9" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.215, 2.62, -2.29)
+pixel_size = 0.002
+modulate = Color(1, 1, 0, 1)
+text = "B"
+font_size = 170
+outline_size = 18
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Window" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.19, 1.75, 1.0)
+mesh = SubResource("BoxMesh_8")
+material_override = SubResource("M_window")
+cast_shadow = 0
+
+[node name="WindowTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.18, 2.28, 1.0)
+mesh = SubResource("BoxMesh_9")
+material_override = SubResource("M_window_frame")
+cast_shadow = 0
+
+[node name="WindowBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.17, 1.22, 1.0)
+mesh = SubResource("BoxMesh_10")
+material_override = SubResource("M_window_frame")
+cast_shadow = 0
+
+[node name="WindowFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.18, 1.75, 0.27)
+mesh = SubResource("BoxMesh_11")
+material_override = SubResource("M_window_frame")
+cast_shadow = 0
+
+[node name="WindowBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.18, 1.75, 1.73)
+mesh = SubResource("BoxMesh_11")
+material_override = SubResource("M_window_frame")
+cast_shadow = 0
+
+[node name="WindowBarV" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.18, 1.75, 1.0)
+mesh = SubResource("BoxMesh_12")
+material_override = SubResource("M_window_frame")
+cast_shadow = 0
+
+[node name="WindowBarH" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.18, 1.75, 1.0)
+mesh = SubResource("BoxMesh_13")
+material_override = SubResource("M_window_frame")
+cast_shadow = 0
+
+[node name="CeilingLamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0, 2.96, -0.3)
+mesh = SubResource("BoxMesh_14")
+material_override = SubResource("M_lamp")
+cast_shadow = 0
+
+[node name="Splat0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0, -0.0, 0.7, 0.698, 0.0529, 0.0, -0.0529, 0.698, 0.0, -3.19, 0.85, 2.3)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_0")
+cast_shadow = 0
+
+[node name="Splat1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0, 0.0, 0.55, -0.1509, -0.5289, 0.0, 0.5289, -0.1509, 0.0, -3.19, 2.35, 2.45)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_1")
+cast_shadow = 0
+
+[node name="Splat2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0, -0.0, 0.6, 0.4375, -0.4106, 0.0, 0.4106, 0.4375, 0.0, -3.19, 1.25, -0.55)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_2")
+cast_shadow = 0
+
+[node name="Splat3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0, 0.0, 0.45, -0.2734, -0.3574, 0.0, 0.3574, -0.2734, 0.0, -3.19, 2.3, -0.75)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_3")
+cast_shadow = 0
+
+[node name="Splat4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0, 0.0, 0.4, -0.2841, -0.2816, 0.0, 0.2816, -0.2841, 0.0, -3.19, 0.55, 0.6)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_4")
+cast_shadow = 0
+
+[node name="Splat5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.8248, 0.3602, 0.0, 0.3602, 0.8248, 0.0, -0.0, 0.0, -0.9, -1.6, 1.6, 2.99)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_5")
+cast_shadow = 0
+
+[node name="Splat6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.5979, 0.0496, 0.0, 0.0496, 0.5979, 0.0, -0.0, 0.0, -0.6, 1.4, 2.1, 2.99)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_6")
+cast_shadow = 0
+
+[node name="Splat7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0, 0.0, -0.7, -0.5969, 0.3656, 0.0, 0.3656, 0.5969, 0.0, 3.19, 1.4, 1.8)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_7")
+cast_shadow = 0
+
+[node name="Splat8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0352, -0.599, 0.0, 0.0, -0.0, 0.6, -0.599, 0.0352, 0.0, -1.3, 0.004, 0.5)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_8")
+cast_shadow = 0
+
+[node name="Splat9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0344, -0.3483, 0.0, 0.0, 0.0, 0.35, -0.3483, -0.0344, 0.0, -0.9, 0.004, -0.15)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_9")
+cast_shadow = 0
+
+[node name="Splat10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.4998, 0.0137, 0.0, -0.0, 0.0, 0.5, 0.0137, -0.4998, 0.0, 1.6, 0.004, 1.3)
+mesh = SubResource("QuadMesh_splat")
+material_override = SubResource("M_splat_10")
+cast_shadow = 0
