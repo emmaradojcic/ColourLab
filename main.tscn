@@ -16,6 +16,9 @@
 [ext_resource type="PackedScene" path="res://scenes/quiz_panel.tscn" id="14_quiz"]
 [ext_resource type="PackedScene" path="res://scenes/pointer_arrow.tscn" id="15_pointer"]
 [ext_resource type="PackedScene" path="res://scenes/light_corner.tscn" id="16_light"]
+[ext_resource type="PackedScene" uid="uid://diyu06cw06syv" path="res://addons/godot-xr-tools/player/player_body.tscn" id="17_body"]
+[ext_resource type="PackedScene" uid="uid://bl2nuu3qhlb5k" path="res://addons/godot-xr-tools/functions/movement_direct.tscn" id="18_move"]
+[ext_resource type="PackedScene" uid="uid://b6bk2pj8vbj28" path="res://addons/godot-xr-tools/functions/movement_turn.tscn" id="19_turn"]
 
 [sub_resource type="Environment" id="Environment_bs02e"]
 glow_enabled = true
@@ -34,6 +37,8 @@ script = ExtResource("1_ig7tw")
 [node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=632666417]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 
+[node name="PlayerBody" parent="XROrigin3D" instance=ExtResource("17_body")]
+
 [node name="LeftHand" type="XRController3D" parent="XROrigin3D" unique_id=140452992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1, -0.5)
 tracker = &"left_hand"
@@ -41,6 +46,10 @@ tracker = &"left_hand"
 [node name="LeftHand" parent="XROrigin3D/LeftHand" unique_id=1628027176 instance=ExtResource("2_lhand")]
 
 [node name="FunctionPickup" parent="XROrigin3D/LeftHand" unique_id=2000590611 instance=ExtResource("4_pickup")]
+
+[node name="MovementDirect" parent="XROrigin3D/LeftHand" instance=ExtResource("18_move")]
+max_speed = 1.5
+strafe = true
 
 [node name="Fingertip" parent="XROrigin3D/LeftHand" unique_id=1579147869 instance=ExtResource("7_tip")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.1)
@@ -52,6 +61,10 @@ tracker = &"right_hand"
 [node name="RightHand" parent="XROrigin3D/RightHand" unique_id=1111069464 instance=ExtResource("3_rhand")]
 
 [node name="FunctionPickup" parent="XROrigin3D/RightHand" unique_id=2036616416 instance=ExtResource("4_pickup")]
+
+[node name="MovementTurn" parent="XROrigin3D/RightHand" instance=ExtResource("19_turn")]
+turn_mode = 1
+step_turn_angle = 45.0
 
 [node name="Fingertip" parent="XROrigin3D/RightHand" unique_id=2075140364 instance=ExtResource("7_tip")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.1)
