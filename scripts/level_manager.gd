@@ -7,12 +7,9 @@ extends Node
 @export var bowl: Bowl
 @export var target_display: TargetDisplay
 
-# The orbs on the rack, left to right. They change colour with the mode.
+# The paint orbs on the rack. They hide in light mode, when the
+# torches take their place.
 @export var orbs: Array[Orb]
-
-# The white and black orbs. They only make sense with paint,
-# so they hide in light mode.
-@export var paint_only_orbs: Array[Orb]
 
 # The button that flips the bowl between paint and light.
 @export var mode_button: PressButton
@@ -26,8 +23,13 @@ extends Node
 # The bouncing arrow that shows the player which button to press.
 @export var pointer: PointerArrow
 
-# The torch station on the right, for torch targets.
-@export var light_corner: LightCorner
+# Light mode: the torches and the wall they shine on.
+@export var light_wall: LightWall
+
+# Where the sign stands: in front for paint, aside in light mode so
+# it doesn't block the wall. Move these markers to change the spots.
+@export var sign_front: Node3D
+@export var sign_side: Node3D
 
 # The score you need to move on to the next colour.
 @export var pass_score: int = 90
@@ -38,12 +40,6 @@ extends Node
 # Which level to start on (1 = the first). Handy for testing later
 # levels without playing through the earlier ones.
 @export var start_level: int = 1
-
-# The orb colours for each mode, left to right on the rack.
-const ORB_COLOURS = {
-	"paint": ["cyan", "magenta", "yellow"],
-	"light": ["red", "green", "blue"],
-}
 
 # The welcome pages shown before Level 1. Done shows the next one.
 const WELCOME = [
@@ -69,7 +65,7 @@ const NAVY = {"name": "Navy", "colour": Color(0, 0, 0.5)}
 # orbs that fly into the bowl by themselves to show the idea.
 # "demo_says" sums up what the demo showed.
 # "summary" is shown when the level is finished, comparing light and paint.
-# "torches" makes it a torch target: shine those torches on the wall.
+# Paint targets are made in the bowl, light targets on the wall.
 # "predict" asks a question before the player mixes. "answer" is which
 # of the three choices is right (0, 1 or 2).
 const LEVELS = [
@@ -99,14 +95,14 @@ const LEVELS = [
 	{
 		"title": "Level 3: Light primaries",
 		"mode": "light",
-		"intro": "Now the bowl mixes LIGHT, like a screen. Light adds up, so mixing makes colours brighter. Watch...",
+		"intro": "Now we mix LIGHT with torches on the wall. Light adds up, so mixing makes colours brighter. Watch...",
 		"demo": ["red", "blue"],
 		"demo_says": "Red + blue light = magenta!",
 		"targets": [
+			{"name": "Yellow", "amounts": {"red": 1, "green": 1}, "why": "Light adds up! Where the red and green beams overlap, the wall glows yellow."},
 			{"name": "Cyan", "amounts": {"green": 1, "blue": 1}, "why": "Green light plus blue light makes cyan, one of the paint primaries!"},
 			{"name": "Magenta", "amounts": {"red": 1, "blue": 1}, "why": "Red light plus blue light makes magenta. Two light primaries make a paint primary."},
-			{"name": "Yellow spot", "mode": "light", "torches": ["red", "green"], "amounts": {"red": 1, "green": 1}, "why": "Real light adds up too! Where the red and green beams overlap, the wall glows yellow."},
-			{"name": "White spot", "mode": "light", "torches": ["red", "green", "blue"], "amounts": {"red": 1, "green": 1, "blue": 1}, "why": "All three beams together make white. Stage lights and screens mix light just like this."},
+			{"name": "White", "amounts": {"red": 1, "green": 1, "blue": 1}, "why": "All three beams together make white. Stage lights and screens mix light just like this."},
 		],
 	},
 	{
@@ -159,7 +155,7 @@ const LEVELS = [
 		"time_limit": 120,
 		"targets": [
 			{"name": "Purple", "mode": "paint", "amounts": {"cyan": 1, "magenta": 2}},
-			{"name": "Orange light", "mode": "light", "amounts": {"red": 2, "green": 1}},
+			{"name": "Cyan light", "mode": "light", "amounts": {"green": 1, "blue": 1}},
 			{"name": "Sky blue", "mode": "paint", "amounts": {"cyan": 2, "magenta": 1, "white": 2}},
 			{"name": "Magenta light", "mode": "light", "amounts": {"red": 1, "blue": 1}},
 			{"name": "Dark green", "mode": "paint", "amounts": {"cyan": 1, "yellow": 1, "black": 1}},
@@ -207,7 +203,10 @@ func _ready():
 	# Levels count from 1 in the Inspector but from 0 in the LEVELS list.
 	# clamp() keeps it in range if someone types a level that doesn't exist.
 	level_index = clamp(start_level - 1, 0, LEVELS.size() - 1)
-	update_mode_label()
+	# Show the orbs or the torches to match the first level, and put the
+	# sign in front straight away (no slide) for the welcome or intro.
+	set_mode(LEVELS[level_index]["mode"])
+	target_display.slide_to(sign_front, 0)
 	# The welcome only shows when starting from the beginning.
 	if level_index == 0:
 		welcome_page = 0
@@ -259,8 +258,8 @@ func _unhandled_input(event):
 		KEY_C:
 			quiz_panel._on_answer_pressed(null, 2)
 		KEY_T:
-			if is_torch_target():
-				light_corner.debug_solve()
+			if is_light_target():
+				light_wall.debug_solve()
 
 
 # The "show" part of a level: explain the idea and play the demo,
@@ -271,26 +270,50 @@ func start_level_intro():
 	# Ignore the buttons until the intro has finished.
 	moving_on = true
 	set_done_label("...")
-	if bowl.mode != level["mode"]:
-		set_mode(level["mode"])
 	bowl.empty()
+	# The intro is read with the sign in front of you.
+	target_display.slide_to(sign_front)
 
 	if level.has("demo"):
 		await target_display.show_intro(level["title"], "Watch:", level["intro"])
+		switch_to_level_mode()
 		await play_demo(level["demo"])
 		await target_display.type_text(target_display.result_label, level["demo_says"])
 		target_display.show_heading("Your turn! Press Start")
 	else:
 		await target_display.show_intro(level["title"], "Get ready:", level["intro"])
+		switch_to_level_mode()
 		await target_display.type_text(target_display.result_label, "Press Start when you're ready.")
 	moving_on = false
 	set_done_label("Start")
 
 
-# Fly each orb in the list into the bowl, one after another.
+# Bring out this level's orbs or torches. In light mode the sign
+# slides aside so the wall can be seen.
+func switch_to_level_mode():
+	var mode = LEVELS[level_index]["mode"]
+	if bowl.mode != mode:
+		set_mode(mode)
+	else:
+		move_sign(mode)
+
+
+# Put the sign in front for paint, or aside for light.
+func move_sign(mode):
+	if mode == "light":
+		target_display.slide_to(sign_side)
+	else:
+		target_display.slide_to(sign_front)
+
+
+# Show the idea by itself: paint orbs fly into the bowl one after
+# another, or in light mode the torches turn to shine together.
 func play_demo(colour_names):
 	# A pause so the player can finish reading before anything moves.
 	await get_tree().create_timer(1.5).timeout
+	if LEVELS[level_index]["mode"] == "light":
+		await light_wall.play_demo(colour_names)
+		return
 	for colour_name in colour_names:
 		var orb = find_orb(colour_name)
 		if orb:
@@ -302,7 +325,7 @@ func play_demo(colour_names):
 
 # The orb on the rack that is this colour right now, or null.
 func find_orb(colour_name):
-	for orb in orbs + paint_only_orbs:
+	for orb in orbs:
 		if orb.colour_name == colour_name:
 			return orb
 	return null
@@ -313,15 +336,35 @@ func current_target():
 	return LEVELS[level_index]["targets"][target_index]
 
 
-# True if the current target is made with the torches.
-func is_torch_target():
-	return current_target().has("torches")
+# Whether the current target is made with "paint" or "light".
+# A target can have its own mode. If not, it uses the level's mode.
+func current_mode():
+	return current_target().get("mode", LEVELS[level_index]["mode"])
 
 
-# Called when the light corner sees the right spot (connected in main.tscn).
+# True if the current target is made with the torches on the wall.
+func is_light_target():
+	return current_mode() == "light"
+
+
+# Ask the light wall to watch for this target's colour, and point the
+# player towards the torches.
+func start_light_challenge(hint):
+	var target = current_target()
+	# The torches needed are the colours in the recipe, e.g. red and green.
+	light_wall.start_challenge(target["amounts"].keys(), "Make: " + target["name"])
+	target_display.type_text(target_display.hint_label, hint)
+	pointer.point_at(light_wall.torches[1])
+
+
+# Called when the light wall sees the right spots (connected in main.tscn).
 func _on_torch_challenge_done():
+	pointer.stop()
 	target_display.show_result("100%  Perfect!")
-	show_explanation()
+	if is_timed_level():
+		lock_in_score(100)
+	else:
+		show_explanation()
 
 
 # Called when the player picks an answer (connected in main.tscn).
@@ -331,16 +374,18 @@ func _on_quiz_answered(index):
 	predicted_right = index == predict["answer"]
 	var guess = predict["choices"][index]["name"]
 	target_display.show_heading("Mix it and find out:")
-	target_display.type_text(target_display.hint_label, "You said " + guess + ". Now make it in the bowl and see!")
+	if is_light_target():
+		start_light_challenge("You said " + guess + ". Now make it on the wall and see!")
+	else:
+		target_display.type_text(target_display.hint_label, "You said " + guess + ". Now make it in the bowl and see!")
 
 
 # Put the current level's current target on the sign.
 func show_current_target():
 	var level = LEVELS[level_index]
 	var target = level["targets"][target_index]
-	# A target can have its own mode. If not, it uses the level's mode.
-	var mode = target.get("mode", level["mode"])
-	# Switch the bowl and orbs over if this target uses different rules.
+	var mode = current_mode()
+	# Switch to the orbs or the torches if this target uses different rules.
 	if bowl.mode != mode:
 		set_mode(mode)
 	target_display.show_target(target["name"], target["amounts"], mode)
@@ -352,21 +397,18 @@ func show_current_target():
 
 	update_level_label()
 
-	# A torch target is made on the wall, not in the bowl.
-	light_corner.stop_challenge()
-	if is_torch_target():
-		var names = target["torches"]
-		light_corner.start_challenge(names, "Make a " + target["name"].to_lower() + " here!")
-		target_display.type_text(target_display.hint_label, "Use the torches on your right! Shine them on the wall.")
-		pointer.point_at(light_corner.torches[1])
+	light_wall.stop_challenge()
 
 	# Ask a "predict" question first if this target has one. The answer
-	# buttons pop up once the question has finished typing.
+	# buttons pop up once the question has finished typing. Light targets
+	# start watching the wall once the player has answered.
 	predicted_right = null
 	if target.has("predict"):
 		predicting = true
 		await target_display.show_prediction(target["predict"]["question"])
 		quiz_panel.ask(target["predict"]["choices"])
+	elif is_light_target():
+		start_light_challenge("Pick up the torches and shine them on the wall in front of you!")
 
 
 # Show the level, how far through it we are, and the time left if timed,
@@ -411,14 +453,14 @@ func finish_challenge(times_up):
 	target_display.show_hint("Thanks for playing Colour Lab!")
 
 
-# Change the bowl's rules and swap the orbs to that mode's colours.
+# Switch between paint and light. Paint uses the orbs and the bowl,
+# light uses the torches and the wall.
 func set_mode(new_mode):
 	bowl.set_mode(new_mode)
-	var colour_names = ORB_COLOURS[new_mode]
-	for i in orbs.size():
-		orbs[i].change_colour(colour_names[i])
-	for orb in paint_only_orbs:
+	for orb in orbs:
 		orb.set_shown(new_mode == "paint")
+	light_wall.set_torches_shown(new_mode == "light")
+	move_sign(new_mode)
 	update_mode_label()
 
 
@@ -478,9 +520,9 @@ func _on_done_button_pressed(_button):
 		set_done_label("Done")
 		next_target()
 		return
-	# Torch targets are checked on the wall, not in the bowl.
-	if is_torch_target():
-		target_display.show_hint("This one is made with the torches. Shine them on the wall on your right!")
+	# Light colours are checked on the wall, paint colours in the bowl.
+	if is_light_target():
+		check_light()
 		return
 	check_mix()
 
@@ -533,16 +575,15 @@ func start_next_level():
 
 # Compare the bowl with the target and show a score.
 func check_mix():
+	# Paint and light follow different rules, so check the player is
+	# using the same rules as the target.
+	if bowl.mode != current_mode():
+		show_wrong_mode()
+		return
+
 	if bowl.amounts.is_empty():
 		target_display.show_result("The bowl is empty!")
 		target_display.show_hint("Drop some orbs in first.")
-		return
-
-	# Paint and light follow different rules, so check the bowl is
-	# using the same rules as the target.
-	if bowl.mode != target_display.target_mode:
-		target_display.show_result("Wrong mode!")
-		target_display.show_hint("This colour is made with " + target_display.target_mode + ". Press the switch to change to " + target_display.target_mode.capitalize() + ".")
 		return
 
 	var score = ColourMixer.score(bowl.get_colour(), target_display.target_colour)
@@ -552,14 +593,7 @@ func check_mix():
 	# In the final challenge every colour gets one try, so lock in
 	# the score and move on, whatever it is.
 	if is_timed_level():
-		challenge_total += score
-		target_display.show_hint("Next colour coming up...")
-		moving_on = true
-		await get_tree().create_timer(next_wait).timeout
-		moving_on = false
-		# The clock may have run out while we were waiting.
-		if not finished:
-			next_target()
+		lock_in_score(score)
 		return
 
 	if score >= pass_score:
@@ -568,13 +602,43 @@ func check_mix():
 		target_display.show_hint(get_hint(score))
 
 
+# Light colours are made on the wall. The wall checks them by itself,
+# so pressing Done just gives a hint about what to change.
+func check_light():
+	if bowl.mode != "light":
+		show_wrong_mode()
+		return
+	target_display.show_result("Not yet!")
+	target_display.show_hint(light_wall.check(current_target()["amounts"].keys()))
+
+
+# Tell the player to flip the switch to the target's mode.
+func show_wrong_mode():
+	var mode = current_mode()
+	target_display.show_result("Wrong mode!")
+	target_display.show_hint("This colour is made with " + mode + ". Press the switch to change to " + mode.capitalize() + ".")
+
+
+# In the final challenge every colour gets one try, so lock in the
+# score and move on, whatever it is.
+func lock_in_score(score):
+	challenge_total += score
+	target_display.show_hint("Next colour coming up...")
+	moving_on = true
+	await get_tree().create_timer(next_wait).timeout
+	moving_on = false
+	# The clock may have run out while we were waiting.
+	if not finished:
+		next_target()
+
+
 # Explain why the mix made this colour, then wait for the player
 # to press Next. The mix stays in the bowl so they can look at it.
 func show_explanation():
 	Haptics.celebrate(get_tree())
 	# Burst and "ta-da" where the player made the colour.
-	if is_torch_target():
-		light_corner.celebrate()
+	if is_light_target():
+		light_wall.celebrate()
 	else:
 		bowl.celebrate(target_display.target_colour)
 	var target = current_target()

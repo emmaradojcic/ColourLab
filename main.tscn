@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/orb_rack.tscn" id="13_rack"]
 [ext_resource type="PackedScene" path="res://scenes/quiz_panel.tscn" id="14_quiz"]
 [ext_resource type="PackedScene" path="res://scenes/pointer_arrow.tscn" id="15_pointer"]
-[ext_resource type="PackedScene" path="res://scenes/light_corner.tscn" id="16_light"]
+[ext_resource type="PackedScene" path="res://scenes/light_wall.tscn" id="16_light"]
 [ext_resource type="PackedScene" uid="uid://diyu06cw06syv" path="res://addons/godot-xr-tools/player/player_body.tscn" id="17_body"]
 [ext_resource type="PackedScene" uid="uid://bl2nuu3qhlb5k" path="res://addons/godot-xr-tools/functions/movement_direct.tscn" id="18_move"]
 [ext_resource type="PackedScene" uid="uid://b6bk2pj8vbj28" path="res://addons/godot-xr-tools/functions/movement_turn.tscn" id="19_turn"]
@@ -73,8 +73,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02439797, 0.3421688, 0)
 light_cull_mask = 4294967293
 
-[node name="LightCorner" parent="." instance=ExtResource("16_light")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, -0.45)
+[node name="LightWall" parent="." instance=ExtResource("16_light")]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=931631666]
 environment = SubResource("Environment_bs02e")
@@ -142,19 +141,26 @@ transform = Transform3D(1, 0, 0, 0, 0.766, -0.6428, 0, 0.6428, 0.766, 0, 1.08, -
 [node name="PointerArrow" parent="." instance=ExtResource("15_pointer")]
 
 [node name="TargetDisplay" parent="." unique_id=980272517 instance=ExtResource("10_target")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, -0.77)
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 1.47, -0.77)
 
-[node name="LevelManager" type="Node" parent="." unique_id=1515337272 node_paths=PackedStringArray("bowl", "target_display", "orbs", "mode_button", "paint_only_orbs", "done_button", "quiz_panel", "pointer", "light_corner")]
+[node name="SignFront" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, -0.77)
+
+[node name="SignSide" type="Marker3D" parent="."]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -0.65, 1.47, -0.79)
+
+[node name="LevelManager" type="Node" parent="." unique_id=1515337272 node_paths=PackedStringArray("bowl", "target_display", "orbs", "mode_button", "done_button", "quiz_panel", "pointer", "light_wall", "sign_front", "sign_side")]
 script = ExtResource("11_level")
 bowl = NodePath("../Bowl")
 target_display = NodePath("../TargetDisplay")
-orbs = [NodePath("../OrbLeft"), NodePath("../OrbMiddle"), NodePath("../OrbRight")]
+orbs = [NodePath("../OrbLeft"), NodePath("../OrbMiddle"), NodePath("../OrbRight"), NodePath("../OrbWhite"), NodePath("../OrbBlack")]
 mode_button = NodePath("../ModeButton")
-paint_only_orbs = [NodePath("../OrbWhite"), NodePath("../OrbBlack")]
 done_button = NodePath("../ControlPanel/DoneButton")
 quiz_panel = NodePath("../QuizPanel")
 pointer = NodePath("../PointerArrow")
-light_corner = NodePath("../LightCorner")
+light_wall = NodePath("../LightWall")
+sign_front = NodePath("../SignFront")
+sign_side = NodePath("../SignSide")
 
 [node name="ChallengeTimer" type="Timer" parent="LevelManager"]
 one_shot = true
@@ -164,4 +170,4 @@ one_shot = true
 [connection signal="button_pressed" from="ModeButton" to="LevelManager" method="_on_mode_button_pressed"]
 [connection signal="timeout" from="LevelManager/ChallengeTimer" to="LevelManager" method="_on_challenge_timer_timeout"]
 [connection signal="answered" from="QuizPanel" to="LevelManager" method="_on_quiz_answered"]
-[connection signal="challenge_done" from="LightCorner" to="LevelManager" method="_on_torch_challenge_done"]
+[connection signal="challenge_done" from="LightWall" to="LevelManager" method="_on_torch_challenge_done"]

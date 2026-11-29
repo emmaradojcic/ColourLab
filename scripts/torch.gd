@@ -45,6 +45,16 @@ func respawn():
 	global_transform = home_transform
 
 
+# Show or hide the torch. Torches are only used in light mode.
+# Hiding the torch also hides its SpotLight3D, so the beam goes off.
+func set_shown(shown):
+	if is_picked_up():
+		drop()
+	respawn()
+	visible = shown
+	enabled = shown
+
+
 # When the player lets go, start the countdown to go home.
 func _on_dropped(_pickable):
 	respawn_timer.start(drop_wait)

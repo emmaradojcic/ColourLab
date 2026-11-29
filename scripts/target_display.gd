@@ -42,6 +42,9 @@ var type_tween
 var typing_label = null
 var typing_text = ""
 
+# The tween that slides the sign to a new spot.
+var slide_tween
+
 
 func _ready():
 	swatch_material = swatch.mesh.material.duplicate()
@@ -163,6 +166,22 @@ func finish_typing():
 func reveal():
 	swatch.visible = true
 	hint_label.position.y = hint_home_y
+
+
+# Glide the sign to a marker's position and direction.
+# A time of 0 jumps there straight away.
+func slide_to(spot, time = 0.8):
+	if slide_tween:
+		slide_tween.kill()
+	if time == 0:
+		position = spot.position
+		rotation = spot.rotation
+		return
+	slide_tween = create_tween()
+	# set_parallel() makes the move and the turn happen at the same time.
+	slide_tween.set_parallel()
+	slide_tween.tween_property(self, "position", spot.position, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	slide_tween.tween_property(self, "rotation", spot.rotation, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 # Change the heading at the top of the sign, e.g. "Watch:".
