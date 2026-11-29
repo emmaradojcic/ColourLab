@@ -26,6 +26,9 @@ extends Node
 # The bouncing arrow that shows the player which button to press.
 @export var pointer: PointerArrow
 
+# The torch station on the right, for torch targets.
+@export var light_corner: LightCorner
+
 # The score you need to move on to the next colour.
 @export var pass_score: int = 90
 
@@ -66,6 +69,7 @@ const NAVY = {"name": "Navy", "colour": Color(0, 0, 0.5)}
 # orbs that fly into the bowl by themselves to show the idea.
 # "demo_says" sums up what the demo showed.
 # "summary" is shown when the level is finished, comparing light and paint.
+# "torches" makes it a torch target: shine those torches on the wall.
 # "predict" asks a question before the player mixes. "answer" is which
 # of the three choices is right (0, 1 or 2).
 const LEVELS = [
@@ -99,10 +103,10 @@ const LEVELS = [
 		"demo": ["red", "blue"],
 		"demo_says": "Red + blue light = magenta!",
 		"targets": [
-			{"name": "Yellow", "amounts": {"red": 1, "green": 1}, "why": "Light adds up! Red light plus green light makes yellow. Paint could never do that."},
 			{"name": "Cyan", "amounts": {"green": 1, "blue": 1}, "why": "Green light plus blue light makes cyan, one of the paint primaries!"},
 			{"name": "Magenta", "amounts": {"red": 1, "blue": 1}, "why": "Red light plus blue light makes magenta. Two light primaries make a paint primary."},
-			{"name": "White", "amounts": {"red": 1, "green": 1, "blue": 1}, "why": "All three lights add up to white. Every pixel on a screen works this way."},
+			{"name": "Yellow spot", "mode": "light", "torches": ["red", "green"], "amounts": {"red": 1, "green": 1}, "why": "Real light adds up too! Where the red and green beams overlap, the wall glows yellow."},
+			{"name": "White spot", "mode": "light", "torches": ["red", "green", "blue"], "amounts": {"red": 1, "green": 1, "blue": 1}, "why": "All three beams together make white. Stage lights and screens mix light just like this."},
 		],
 	},
 	{
@@ -235,6 +239,30 @@ func show_welcome_page():
 		set_done_label("Next")
 
 
+# Keyboard shortcuts for testing in the simulator, where pressing the
+# 3D buttons with the mouse is fiddly. They only work when the game is
+# run from the Godot editor, so they are switched off on the Quest.
+func _unhandled_input(event):
+	if not OS.has_feature("editor"):
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	match event.keycode:
+		KEY_SPACE:
+			_on_done_button_pressed(null)
+		KEY_M:
+			_on_mode_button_pressed(null)
+		KEY_Z:
+			quiz_panel._on_answer_pressed(null, 0)
+		KEY_X:
+			quiz_panel._on_answer_pressed(null, 1)
+		KEY_C:
+			quiz_panel._on_answer_pressed(null, 2)
+		KEY_T:
+			if is_torch_target():
+				light_corner.debug_solve()
+
+
 # The "show" part of a level: explain the idea and play the demo,
 # then wait for the player to press Start.
 func start_level_intro():
@@ -285,6 +313,17 @@ func current_target():
 	return LEVELS[level_index]["targets"][target_index]
 
 
+# True if the current target is made with the torches.
+func is_torch_target():
+	return current_target().has("torches")
+
+
+# Called when the light corner sees the right spot (connected in main.tscn).
+func _on_torch_challenge_done():
+	target_display.show_result("100%  Perfect!")
+	show_explanation()
+
+
 # Called when the player picks an answer (connected in main.tscn).
 func _on_quiz_answered(index):
 	predicting = false
@@ -312,6 +351,14 @@ func show_current_target():
 		challenge_timer.start(level["time_limit"])
 
 	update_level_label()
+
+	# A torch target is made on the wall, not in the bowl.
+	light_corner.stop_challenge()
+	if is_torch_target():
+		var names = target["torches"]
+		light_corner.start_challenge(names, "Make a " + target["name"].to_lower() + " here!")
+		target_display.type_text(target_display.hint_label, "Use the torches on your right! Shine them on the wall.")
+		pointer.point_at(light_corner.torches[1])
 
 	# Ask a "predict" question first if this target has one. The answer
 	# buttons pop up once the question has finished typing.
@@ -430,6 +477,10 @@ func _on_done_button_pressed(_button):
 		explaining = false
 		set_done_label("Done")
 		next_target()
+		return
+	# Torch targets are checked on the wall, not in the bowl.
+	if is_torch_target():
+		target_display.show_hint("This one is made with the torches. Shine them on the wall on your right!")
 		return
 	check_mix()
 

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/torch.tscn" id="1_torch"]
+[ext_resource type="Script" path="res://scripts/light_corner.gd" id="2_corner"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stand"]
 albedo_color = Color(0.18, 0.18, 0.2, 1)
@@ -24,6 +25,7 @@ size = Vector3(2.2, 1.4, 0.05)
 size = Vector3(2.2, 1.4, 0.05)
 
 [node name="LightCorner" type="Node3D"]
+script = ExtResource("2_corner")
 
 [node name="Stand" type="StaticBody3D" parent="."]
 
@@ -64,3 +66,10 @@ mesh = SubResource("BoxMesh_wall")
 
 [node name="Collision" type="CollisionShape3D" parent="Wall"]
 shape = SubResource("BoxShape3D_wall")
+
+[node name="ChallengeLabel" type="Label3D" parent="Wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0.03)
+pixel_size = 0.002
+text = ""
+font_size = 60
+outline_size = 8
