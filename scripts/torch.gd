@@ -53,3 +53,5 @@ func _on_dropped(_pickable):
 # If the player grabs it again, cancel the countdown.
 func _on_picked_up(_pickable):
 	respawn_timer.stop()
+	# A little tick so the player feels they have got it.
+	Haptics.pulse(get_picked_up_by_controller(), 0.3, 0.04)

@@ -33,6 +33,13 @@ func _ready():
 		top.mesh = box
 
 
+# XR Tools calls this when something pushes into the button. We run its
+# normal code, then add a tiny buzz in the hand that pressed it.
+func _on_button_entered(item: Node3D) -> void:
+	super(item)
+	Haptics.pulse_holder(item, 0.3, 0.04)
+
+
 # Change the colour of the part you press while the game is running.
 func set_colour(colour):
 	button_colour = colour

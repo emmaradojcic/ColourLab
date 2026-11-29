@@ -60,6 +60,8 @@ func add_orb(orb):
 	update_liquid()
 	play_splash(Orb.COLOURS[orb.colour_name])
 	play_sound(orb.colour_name)
+	# A soft bump in the hand that threw it.
+	Haptics.pulse(orb.last_controller, 0.5, 0.08)
 	colour_added.emit(orb.colour_name)
 	# Hide the orb and send it back to its starting spot soon.
 	orb.respawn_later(orb_return_wait)

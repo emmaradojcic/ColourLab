@@ -571,6 +571,7 @@ func check_mix():
 # Explain why the mix made this colour, then wait for the player
 # to press Next. The mix stays in the bowl so they can look at it.
 func show_explanation():
+	Haptics.celebrate(get_tree())
 	var target = current_target()
 	# If the player predicted, show the real colour and how they did.
 	if predicted_right != null:

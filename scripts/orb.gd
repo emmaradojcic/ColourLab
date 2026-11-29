@@ -25,6 +25,9 @@ var colour_name: String = "cyan"
 # Where the orb floats when it is waiting to be picked up.
 var home_transform: Transform3D
 
+# The controller that last held this orb, so the bowl can buzz that hand.
+var last_controller = null
+
 @onready var respawn_timer = $RespawnTimer
 
 
@@ -124,3 +127,6 @@ func _on_dropped(_pickable):
 # If the player grabs it again, cancel the countdown.
 func _on_picked_up(_pickable):
 	respawn_timer.stop()
+	last_controller = get_picked_up_by_controller()
+	# A little tick so the player feels they have got it.
+	Haptics.pulse(last_controller, 0.3, 0.04)
