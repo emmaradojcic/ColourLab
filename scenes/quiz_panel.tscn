@@ -4,7 +4,9 @@
 [ext_resource type="PackedScene" path="res://scenes/press_button.tscn" id="2_button"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_backing"]
-albedo_color = Color(0.18, 0.18, 0.2, 1)
+albedo_color = Color(0.2, 0.21, 0.23, 1)
+metallic = 0.75
+roughness = 0.38
 
 [sub_resource type="BoxMesh" id="BoxMesh_backing"]
 material = SubResource("StandardMaterial3D_backing")

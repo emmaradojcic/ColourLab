@@ -3,7 +3,21 @@
 [ext_resource type="Script" path="res://scripts/bowl.gd" id="1_bowl"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bowl"]
-albedo_color = Color(0.92, 0.9, 0.85, 1)
+albedo_color = Color(0.94, 0.92, 0.87, 1)
+roughness = 0.18
+clearcoat_enabled = true
+clearcoat_roughness = 0.1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_foot"]
+albedo_color = Color(0.1, 0.16, 0.38, 1)
+roughness = 0.2
+clearcoat_enabled = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_foot"]
+material = SubResource("StandardMaterial3D_foot")
+top_radius = 0.125
+bottom_radius = 0.13
+height = 0.025
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_outside"]
 top_radius = 0.2
@@ -85,6 +99,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
 operation = 2
 mesh = SubResource("CylinderMesh_inside")
 material = SubResource("StandardMaterial3D_bowl")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7725, 0)
+mesh = SubResource("CylinderMesh_foot")
 
 [node name="Liquid" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81, 0)

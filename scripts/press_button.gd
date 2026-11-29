@@ -24,6 +24,8 @@ func _ready():
 	var top = $ButtonTop
 	var material = top.mesh.material.duplicate()
 	material.albedo_color = button_colour
+	# A soft glow in the same colour, like an arcade button.
+	material.emission = button_colour
 	top.material_override = material
 
 	# Swap the round top for a square block if asked.
@@ -44,6 +46,7 @@ func _on_button_entered(item: Node3D) -> void:
 func set_colour(colour):
 	button_colour = colour
 	$ButtonTop.material_override.albedo_color = colour
+	$ButtonTop.material_override.emission = colour
 
 
 # Change the words above the button while the game is running.

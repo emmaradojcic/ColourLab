@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_panel"]
-albedo_color = Color(0.18, 0.18, 0.2, 1)
+albedo_color = Color(0.2, 0.21, 0.23, 1)
+metallic = 0.75
+roughness = 0.38
 
 [sub_resource type="BoxMesh" id="BoxMesh_panel"]
 material = SubResource("StandardMaterial3D_panel")
