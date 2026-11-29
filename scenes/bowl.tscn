@@ -51,6 +51,24 @@ height = 0.024
 radial_segments = 8
 rings = 4
 
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_burst"]
+emission_shape = 1
+emission_sphere_radius = 0.08
+direction = Vector3(0, 1, 0)
+spread = 55.0
+initial_velocity_min = 1.6
+initial_velocity_max = 2.6
+gravity = Vector3(0, -4, 0)
+scale_min = 0.8
+scale_max = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_burst"]
+material = SubResource("StandardMaterial3D_droplet")
+radius = 0.014
+height = 0.028
+radial_segments = 8
+rings = 4
+
 [node name="Bowl" type="Node3D"]
 script = ExtResource("1_bowl")
 
@@ -89,3 +107,13 @@ one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_splash")
 draw_pass_1 = SubResource("SphereMesh_droplet")
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+emitting = false
+amount = 70
+lifetime = 1.4
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_burst")
+draw_pass_1 = SubResource("SphereMesh_burst")

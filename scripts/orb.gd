@@ -40,7 +40,7 @@ func _ready():
 	# Listen to our own XR Tools signals and the timer.
 	dropped.connect(_on_dropped)
 	picked_up.connect(_on_picked_up)
-	respawn_timer.timeout.connect(respawn)
+	respawn_timer.timeout.connect(respawn_with_pop)
 
 
 # Paint the orb in its colour.
@@ -62,6 +62,7 @@ func change_colour(new_name):
 	colour_name = new_name
 	set_colour()
 	respawn()
+	pop_in()
 
 
 # Show or hide the orb. White and black are only used with paint,
@@ -74,6 +75,8 @@ func set_shown(shown):
 	respawn()
 	visible = shown
 	enabled = shown
+	if shown:
+		pop_in()
 
 
 # Fly the orb by itself from its home to a spot, used for the
@@ -107,6 +110,22 @@ func respawn():
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = home_transform
+
+
+# Come back home with a little pop, instead of just appearing.
+func respawn_with_pop():
+	respawn()
+	pop_in()
+
+
+# Grow the orb from tiny to full size with a small bounce.
+# We scale the mesh, not the orb itself, because physics bodies
+# don't like being scaled.
+func pop_in():
+	var mesh = $MeshInstance3D
+	mesh.scale = Vector3.ONE * 0.01
+	var tween = create_tween()
+	tween.tween_property(mesh, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # Hide the orb, then bring it back home after a short wait.

@@ -572,6 +572,11 @@ func check_mix():
 # to press Next. The mix stays in the bowl so they can look at it.
 func show_explanation():
 	Haptics.celebrate(get_tree())
+	# Burst and "ta-da" where the player made the colour.
+	if is_torch_target():
+		light_corner.celebrate()
+	else:
+		bowl.celebrate(target_display.target_colour)
 	var target = current_target()
 	# If the player predicted, show the real colour and how they did.
 	if predicted_right != null:

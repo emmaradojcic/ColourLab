@@ -39,6 +39,11 @@ func start_challenge(colour_names, text):
 	wall_label.text = text
 
 
+# A "ta-da" from the wall when the player makes the right spot.
+func celebrate():
+	Sound.play(wall, "res://sounds/success.wav")
+
+
 # Stop checking and clear the wall. Torches that nobody is holding go
 # back to the stand, ready for the next challenge.
 func stop_challenge():

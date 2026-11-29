@@ -20,6 +20,7 @@ const EMPTY_LIGHT_COLOUR = Color(0.05, 0.05, 0.05)
 @onready var catcher = $Catcher
 @onready var liquid = $Liquid
 @onready var splash = $Splash
+@onready var burst = $Burst
 
 # How many parts of each colour are in the bowl, e.g. {"cyan": 2}.
 var amounts = {}
@@ -36,12 +37,17 @@ var colour_tween
 # Our own copy of the splash settings, so we can change the droplet colour.
 var splash_material
 
+# The same for the bigger success burst.
+var burst_material
+
 
 func _ready():
 	liquid_material = liquid.mesh.material.duplicate()
 	liquid.material_override = liquid_material
 	splash_material = splash.process_material.duplicate()
 	splash.process_material = splash_material
+	burst_material = burst.process_material.duplicate()
+	burst.process_material = burst_material
 
 
 func _physics_process(_delta):
@@ -74,21 +80,16 @@ func play_splash(colour):
 	splash.restart()
 
 
-# Play this colour's note, e.g. sounds/cyan.wav.
-# Each note gets its own player, so notes that overlap make a chord
-# instead of cutting each other off.
+# Play this colour's note, e.g. sounds/cyan.wav, from inside the bowl.
 func play_sound(colour_name):
-	var path = "res://sounds/" + colour_name + ".wav"
-	# No sound file for this colour yet? Just stay quiet.
-	if not ResourceLoader.exists(path):
-		return
-	var player = AudioStreamPlayer3D.new()
-	player.stream = load(path)
-	# Put it on the splash so the sound comes from inside the bowl.
-	splash.add_child(player)
-	player.play()
-	# Throw the player away once the note has finished.
-	player.finished.connect(player.queue_free)
+	Sound.play(splash, "res://sounds/" + colour_name + ".wav")
+
+
+# A big burst in the target colour and a "ta-da", for a success.
+func celebrate(colour):
+	burst_material.color = colour
+	burst.restart()
+	Sound.play(splash, "res://sounds/success.wav")
 
 
 # Work out the mixed colour and show it on the liquid.
