@@ -41,6 +41,9 @@ extends Node
 # levels without playing through the earlier ones.
 @export var start_level: int = 1
 
+# The tip on the sign for colours made with the torches.
+const LIGHT_HINT = "Aim a torch at the wall and let go: it stays put, so you can aim the next one!"
+
 # The welcome pages shown before Level 1. Done shows the next one.
 const WELCOME = [
 	"Hello! Welcome to Colour Lab, where you will learn how to mix colours PROPERLY.",
@@ -410,7 +413,7 @@ func show_current_target():
 		await target_display.show_prediction(target["predict"]["question"])
 		quiz_panel.ask(target["predict"]["choices"])
 	elif is_light_target():
-		start_light_challenge("Aim a torch at the wall and let go: it stays put, so you can aim the next one!")
+		start_light_challenge(LIGHT_HINT)
 
 
 # Show the level, how far through it we are, and the time left if timed,
@@ -478,6 +481,8 @@ func update_mode_label():
 
 
 # Called by the mode switch's signal (connected in main.tscn).
+# Every colour has its own mode, and the game picks it for you. The switch
+# lets the player explore the other mode, and the sign says how to get back.
 func _on_mode_button_pressed(_button):
 	if moving_on or explaining or showing_intro or predicting or showing_summary or welcome_page >= 0:
 		return
@@ -487,7 +492,18 @@ func _on_mode_button_pressed(_button):
 		set_mode("paint")
 	# The old score was for the other mode, so clear it.
 	target_display.show_result("")
-	target_display.show_hint("")
+	var target_name = current_target()["name"]
+	if bowl.mode != current_mode():
+		target_display.show_hint("Exploring " + bowl.mode + "! " + target_name + " is a " + current_mode() + " colour, so press the switch again to go back to " + current_mode() + ".")
+	else:
+		target_display.show_hint(normal_hint())
+
+
+# What the sign says under a colour while the player works on it.
+func normal_hint():
+	if is_light_target():
+		return LIGHT_HINT
+	return ""
 
 
 # Called by the Done button's signal (connected in main.tscn).
