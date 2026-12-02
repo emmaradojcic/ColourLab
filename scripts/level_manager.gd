@@ -60,6 +60,7 @@ const MUD = {"name": "Mud", "colour": Color(0.45, 0.4, 0.1)}
 const BROWN = {"name": "Brown", "colour": Color(0.6, 0.3, 0.05)}
 const DARK_RED = {"name": "Dark red", "colour": Color(0.5, 0, 0)}
 const NAVY = {"name": "Navy", "colour": Color(0, 0, 0.5)}
+const CYAN = {"name": "Cyan", "colour": Color(0, 1, 1)}
 
 # Every level, in order. "mode" says whether it uses paint or light.
 # Each target is a recipe: how many parts of each colour make it.
@@ -102,10 +103,14 @@ const LEVELS = [
 		"demo": ["red", "blue"],
 		"demo_says": "Red + blue light = magenta!",
 		"targets": [
-			{"name": "Yellow", "amounts": {"red": 1, "green": 1}, "why": "Light adds up! Where the red and green beams overlap, the wall glows yellow."},
-			{"name": "Cyan", "amounts": {"green": 1, "blue": 1}, "why": "Green light plus blue light makes cyan, one of the paint primaries!"},
+			# The names don't say the colour, so the prediction isn't given away.
+			{"name": "Red + green light", "amounts": {"red": 1, "green": 1},
+				"predict": {"question": "What colour will red light + green light make on the wall?", "choices": [BROWN, YELLOW, WHITE], "answer": 1}, "why": "Light adds up! Where the red and green beams overlap, the wall glows yellow."},
+			{"name": "Green + blue light", "amounts": {"green": 1, "blue": 1},
+				"predict": {"question": "What colour will green light + blue light make?", "choices": [NAVY, BLACK, CYAN], "answer": 2}, "why": "Green light plus blue light makes cyan, one of the paint primaries!"},
 			{"name": "Magenta", "amounts": {"red": 1, "blue": 1}, "why": "Red light plus blue light makes magenta. Two light primaries make a paint primary."},
-			{"name": "White", "amounts": {"red": 1, "green": 1, "blue": 1}, "why": "All three beams together make white. Stage lights and screens mix light just like this."},
+			{"name": "All three lights", "amounts": {"red": 1, "green": 1, "blue": 1},
+				"predict": {"question": "What will happen when all three torches overlap?", "choices": [BLACK, BROWN, WHITE], "answer": 2}, "why": "All three beams together make white. Stage lights and screens mix light just like this."},
 		],
 	},
 	{
