@@ -41,6 +41,11 @@ func _ready():
 func _on_button_entered(item: Node3D) -> void:
 	super(item)
 	Haptics.pulse_holder(item, 0.3, 0.04)
+	click()
+
+
+# Play the click sound from the button.
+func click():
 	Sound.play(self, "res://sounds/click.wav")
 
 

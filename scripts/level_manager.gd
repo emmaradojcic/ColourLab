@@ -43,7 +43,7 @@ extends Node
 
 # How loud the background music is, in decibels. 0 is full volume,
 # so a negative number keeps it quietly underneath the colour sounds.
-@export var music_volume_db: float = -14.0
+@export var music_volume_db: float = -3.0
 
 # The tip on the sign for colours made with the torches.
 const LIGHT_HINT = "Aim a torch at the wall and let go: it stays put, so you can aim the next one!"
@@ -275,15 +275,21 @@ func _unhandled_input(event):
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	match event.keycode:
+		# Each shortcut also clicks its button, so it sounds like a real press.
 		KEY_SPACE:
+			done_button.click()
 			_on_done_button_pressed(null)
 		KEY_M:
+			mode_button.click()
 			_on_mode_button_pressed(null)
 		KEY_Z:
+			quiz_panel.buttons[0].click()
 			quiz_panel._on_answer_pressed(null, 0)
 		KEY_X:
+			quiz_panel.buttons[1].click()
 			quiz_panel._on_answer_pressed(null, 1)
 		KEY_C:
+			quiz_panel.buttons[2].click()
 			quiz_panel._on_answer_pressed(null, 2)
 		KEY_T:
 			if is_light_target():
