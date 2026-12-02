@@ -41,7 +41,7 @@ script = ExtResource("1_ig7tw")
 [node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=632666417]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 
-[node name="PlayerBody" parent="XROrigin3D" instance=ExtResource("17_body")]
+[node name="PlayerBody" parent="XROrigin3D" unique_id=1073372766 instance=ExtResource("17_body")]
 
 [node name="LeftHand" type="XRController3D" parent="XROrigin3D" unique_id=140452992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1, -0.5)
@@ -51,7 +51,7 @@ tracker = &"left_hand"
 
 [node name="FunctionPickup" parent="XROrigin3D/LeftHand" unique_id=2000590611 instance=ExtResource("4_pickup")]
 
-[node name="MovementDirect" parent="XROrigin3D/LeftHand" instance=ExtResource("18_move")]
+[node name="MovementDirect" parent="XROrigin3D/LeftHand" unique_id=902243666 instance=ExtResource("18_move")]
 max_speed = 1.5
 strafe = true
 
@@ -66,7 +66,7 @@ tracker = &"right_hand"
 
 [node name="FunctionPickup" parent="XROrigin3D/RightHand" unique_id=2036616416 instance=ExtResource("4_pickup")]
 
-[node name="MovementTurn" parent="XROrigin3D/RightHand" instance=ExtResource("19_turn")]
+[node name="MovementTurn" parent="XROrigin3D/RightHand" unique_id=1165824413 instance=ExtResource("19_turn")]
 turn_mode = 1
 step_turn_angle = 45.0
 
@@ -74,18 +74,18 @@ step_turn_angle = 45.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.1)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1988570641]
-transform = Transform3D(0.3304, 0.6798, -0.6548, -0.0, 0.6937, 0.7202, 0.9439, -0.2379, 0.2292, 0, 2.5, 0)
+transform = Transform3D(0.3304, 0.6798, -0.6548, 0, 0.6937, 0.7202, 0.9439, -0.2379, 0.2292, 0, 2.5, 0)
 light_color = Color(1, 0.95, 0.87, 1)
 light_energy = 1.1
 light_cull_mask = 4294967293
 shadow_enabled = true
 
-[node name="LightWall" parent="." instance=ExtResource("16_light")]
+[node name="LightWall" parent="." unique_id=1683690921 instance=ExtResource("16_light")]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=931631666]
 environment = SubResource("Environment_bs02e")
 
-[node name="LabRoom" parent="." instance=ExtResource("20_room")]
+[node name="LabRoom" parent="." unique_id=1836502252 instance=ExtResource("20_room")]
 
 [node name="Floor" type="StaticBody3D" parent="." unique_id=1485148480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
@@ -107,11 +107,11 @@ colour_name = "magenta"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.925, -0.5)
 colour_name = "yellow"
 
-[node name="OrbWhite" parent="." instance=ExtResource("5_orb")]
+[node name="OrbWhite" parent="." unique_id=1597903429 instance=ExtResource("5_orb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0.975, -0.65)
 colour_name = "white"
 
-[node name="OrbBlack" parent="." instance=ExtResource("5_orb")]
+[node name="OrbBlack" parent="." unique_id=1473830862 instance=ExtResource("5_orb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.465, 0.975, -0.65)
 colour_name = "black"
 
@@ -141,18 +141,18 @@ light"
 button_colour = Color(0.55, 0.3, 0.85, 1)
 button_shape = "square"
 
-[node name="QuizPanel" parent="." instance=ExtResource("14_quiz")]
+[node name="QuizPanel" parent="." unique_id=1431898275 instance=ExtResource("14_quiz")]
 transform = Transform3D(1, 0, 0, 0, 0.766, -0.6428, 0, 0.6428, 0.766, 0, 1.08, -0.4)
 
-[node name="PointerArrow" parent="." instance=ExtResource("15_pointer")]
+[node name="PointerArrow" parent="." unique_id=242948449 instance=ExtResource("15_pointer")]
 
 [node name="TargetDisplay" parent="." unique_id=980272517 instance=ExtResource("10_target")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 1.47, -0.77)
 
-[node name="SignFront" type="Marker3D" parent="."]
+[node name="SignFront" type="Marker3D" parent="." unique_id=432512947]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, -0.77)
 
-[node name="SignSide" type="Marker3D" parent="."]
+[node name="SignSide" type="Marker3D" parent="." unique_id=2100010943]
 transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -0.65, 1.47, -0.79)
 
 [node name="LevelManager" type="Node" parent="." unique_id=1515337272 node_paths=PackedStringArray("bowl", "target_display", "orbs", "mode_button", "done_button", "quiz_panel", "pointer", "light_wall", "sign_front", "sign_side")]
@@ -168,12 +168,12 @@ light_wall = NodePath("../LightWall")
 sign_front = NodePath("../SignFront")
 sign_side = NodePath("../SignSide")
 
-[node name="ChallengeTimer" type="Timer" parent="LevelManager"]
+[node name="ChallengeTimer" type="Timer" parent="LevelManager" unique_id=1735975378]
 one_shot = true
 
+[connection signal="challenge_done" from="LightWall" to="LevelManager" method="_on_torch_challenge_done"]
 [connection signal="button_pressed" from="ControlPanel/DoneButton" to="LevelManager" method="_on_done_button_pressed"]
 [connection signal="button_pressed" from="ControlPanel/EmptyButton" to="Bowl" method="_on_empty_button_pressed"]
 [connection signal="button_pressed" from="ModeButton" to="LevelManager" method="_on_mode_button_pressed"]
-[connection signal="timeout" from="LevelManager/ChallengeTimer" to="LevelManager" method="_on_challenge_timer_timeout"]
 [connection signal="answered" from="QuizPanel" to="LevelManager" method="_on_quiz_answered"]
-[connection signal="challenge_done" from="LightWall" to="LevelManager" method="_on_torch_challenge_done"]
+[connection signal="timeout" from="LevelManager/ChallengeTimer" to="LevelManager" method="_on_challenge_timer_timeout"]
