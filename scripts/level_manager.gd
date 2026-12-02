@@ -41,6 +41,10 @@ extends Node
 # levels without playing through the earlier ones.
 @export var start_level: int = 1
 
+# How loud the background music is, in decibels. 0 is full volume,
+# so a negative number keeps it quietly underneath the colour sounds.
+@export var music_volume_db: float = -14.0
+
 # The tip on the sign for colours made with the torches.
 const LIGHT_HINT = "Aim a torch at the wall and let go: it stays put, so you can aim the next one!"
 
@@ -216,6 +220,7 @@ func _ready():
 	# sign in front straight away (no slide) for the welcome or intro.
 	set_mode(LEVELS[level_index]["mode"])
 	target_display.slide_to(sign_front, 0)
+	start_music()
 	# The welcome only shows when starting from the beginning.
 	if level_index == 0:
 		welcome_page = 0
