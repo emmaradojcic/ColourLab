@@ -36,10 +36,12 @@ func _ready():
 
 
 # XR Tools calls this when something pushes into the button. We run its
-# normal code, then add a tiny buzz in the hand that pressed it.
+# normal code, then add a tiny buzz in the hand that pressed it and a
+# click from the button itself.
 func _on_button_entered(item: Node3D) -> void:
 	super(item)
 	Haptics.pulse_holder(item, 0.3, 0.04)
+	Sound.play(self, "res://sounds/click.wav")
 
 
 # Change the colour of the part you press while the game is running.
