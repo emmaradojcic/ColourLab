@@ -82,7 +82,8 @@ func _physics_process(delta):
 
 # Where this torch's beam hits the wall, or null if it misses.
 func spot_on_wall(torch):
-	if not torch.visible:
+	# A hidden torch, or one with its light off, makes no spot.
+	if not torch.visible or not torch.is_beam_on():
 		return null
 	var beam = torch.beam
 	var start = beam.global_position
@@ -157,6 +158,8 @@ func play_demo(colour_names):
 			var start = torch.global_transform
 			# looking_at gives the same transform turned to face the spot.
 			var end = start.looking_at(to_global(DEMO_SPOT))
+			# Switch the light on, then turn the torch to the middle.
+			torch.set_beam(true)
 			var tween = create_tween()
 			# Blend smoothly from the start to the end over 1.5 seconds.
 			tween.tween_method(func(t): torch.global_transform = start.interpolate_with(end, t), 0.0, 1.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -173,6 +176,7 @@ func debug_solve():
 	for torch in torches:
 		torch.global_position = torch.home_transform.origin + Vector3(0, 0.3, 0.1)
 		if torch.colour_name in challenge_colours:
+			torch.set_beam(true)
 			torch.look_at(to_global(DEMO_SPOT))
 		else:
 			torch.look_at(to_global(DEMO_SPOT + Vector3(1.0, -0.4, 0)))

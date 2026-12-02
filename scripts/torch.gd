@@ -8,6 +8,10 @@ extends XRToolsPickable
 # When the player lets go, the torch stays frozen where they left it
 # (Release Mode is "Frozen" in torch.tscn), still shining. So they can
 # aim one torch, let go, then aim the next one.
+#
+# The beam is off while the torch rests on the rack, and turns on when
+# the player picks it up. Otherwise the resting torches would already
+# mix on the wall and give away the answer to the prediction question.
 
 # The colour of this torch's light. Light primaries only.
 @export_enum("red", "green", "blue") var colour_name: String = "red"
@@ -32,14 +36,26 @@ func _ready():
 
 	home_transform = global_transform
 	picked_up.connect(_on_picked_up)
+	set_beam(false)
 
 
-# Put the torch back on the rack, still.
+# Turn the torch's light on or off.
+func set_beam(on):
+	beam.visible = on
+
+
+# True if the torch's light is on.
+func is_beam_on():
+	return beam.visible
+
+
+# Put the torch back on the rack, still, with its light off.
 func respawn():
 	freeze = true
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = home_transform
+	set_beam(false)
 
 
 # Show or hide the torch. Torches are only used in light mode.
@@ -53,5 +69,7 @@ func set_shown(shown):
 
 
 func _on_picked_up(_pickable):
+	# Picking it up switches the light on. It stays on when let go.
+	set_beam(true)
 	# A little tick so the player feels they have got it.
 	Haptics.pulse(get_picked_up_by_controller(), 0.3, 0.04)

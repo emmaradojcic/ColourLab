@@ -12,6 +12,8 @@ Video:
 
 Colour Lab is an XR learning experience made in Godot that teaches how colour mixing works, and why mixing light is different from mixing paint.
 
+![The Colour Lab studio](images/studio.png)
+
 The learner stands at a workbench in a colourful art studio. On one side is a mixing bowl with glowing paint orbs. Behind it is a dark stage with a white wall and three coloured torches. They mix paint by dropping cyan, magenta, yellow, white and black orbs into the bowl, and they mix light by shining red, green and blue torches at the wall. Along the way they discover that paint and light follow opposite rules: paint takes light away, so mixing makes colours darker, while light adds up, so mixing makes colours brighter.
 
 The experience has six levels that build on each other:
@@ -30,6 +32,12 @@ Every level follows the same pattern of **show, try, check**:
 1. **Show.** The level starts with a short explanation typed out on the sign, and a demo where orbs fly into the bowl, or torches turn to the wall, by themselves.
 2. **Try.** A target colour appears and the learner mixes it. For some colours they first predict the answer by pressing one of three answer buttons, e.g. "What will red light + green light make?"
 3. **Check.** Pressing Done scores the paint mix out of 100. Light mixes are checked on the wall as soon as the right spots overlap. If the mix is off, a hint says which way to go ("A bit too yellow. Try adding more magenta."). When the colour is right, the sign explains *why* it came out that way, and says whether the prediction was right.
+
+| Mixing paint in the bowl | Predicting before trying |
+|---|---|
+| ![Mixing green paint in the bowl](images/paint_mix.png) | ![The prediction question with three answer buttons](images/predict.png) |
+| **Checking the prediction** | **Comparing light and paint (end of Level 4)** |
+| ![Surprise: red and green paint make muddy olive](images/surprise.png) | ![Side-by-side comparison of light and paint](images/comparison.png) |
 
 **Proposal:** [jump to proposal](#proposal)
 
@@ -86,6 +94,8 @@ All six levels live in one `LEVELS` list in `level_manager.gd`. Each colour to m
 **The light wall** (`light_wall.gd`, `torch.gd`)
 
 Each torch is an XR Tools pickable with a `SpotLight3D` beam. Godot adds overlapping lights together, so red and green beams really do make yellow on the wall. Nothing is faked. To check a light target, the script casts a ray along each torch's beam to find where it hits the wall, and works out the spot's size from the distance and the beam angle. The target is met when every torch it needs overlaps the others and no other torch touches the mix. The torches use the "Frozen" release mode, so they stay where they are left.
+
+![Torch beams overlapping on the light wall](images/light_wall.png)
 
 **Feel**
 
