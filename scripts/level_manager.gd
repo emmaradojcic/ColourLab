@@ -124,6 +124,7 @@ const LEVELS = [
 			{"name": "Red + green light", "mode": "light", "amounts": {"red": 1, "green": 1},
 				"predict": {"question": "What will red light + green light make?", "choices": [MUD, YELLOW, WHITE], "answer": 1}, "why": "Light ADDS: red and green light together make a bright yellow."},
 			{"name": "Red + green paint", "mode": "paint", "amounts": {"cyan": 1, "magenta": 1, "yellow": 2},
+				"how": "Red is magenta + yellow, green is cyan + yellow. Put all four orbs in the bowl!",
 				"predict": {"question": "Now as PAINT. What will red + green paint make?", "choices": [YELLOW, WHITE, MUD], "answer": 2}, "why": "Paint TAKES AWAY: red and green paint soak up most of the light, leaving muddy olive."},
 			{"name": "All three lights", "mode": "light", "amounts": {"red": 1, "green": 1, "blue": 1},
 				"predict": {"question": "What will red + green + blue light make?", "choices": [WHITE, BLACK, MUD], "answer": 0}, "why": "More light makes it brighter: all three lights add up to white."},
@@ -221,6 +222,20 @@ func _ready():
 		show_welcome_page()
 	else:
 		start_level_intro()
+
+
+# Play the calm background music on a loop. It's an AudioStreamPlayer,
+# not a 3D one, so it sounds the same wherever the player stands.
+func start_music():
+	var music = AudioStreamPlayer.new()
+	music.stream = load("res://sounds/music.wav")
+	# Loop the whole file, so it plays forever without a gap.
+	music.stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	# loop_end is counted in samples: seconds × samples per second.
+	music.stream.loop_end = int(music.stream.get_length() * music.stream.mix_rate)
+	music.volume_db = music_volume_db
+	add_child(music)
+	music.play()
 
 
 # Change the words on the Done button. When it says Next, Play or Start,
@@ -384,10 +399,16 @@ func _on_quiz_answered(index):
 	predicted_right = index == predict["answer"]
 	var guess = predict["choices"][index]["name"]
 	target_display.show_heading("Mix it and find out:")
+	# Some targets say how to make them, e.g. red paint from magenta + yellow.
+	var how = current_target().get("how", "")
 	if is_light_target():
-		start_light_challenge("You said " + guess + ". Now make it on the wall and see!")
+		if how == "":
+			how = "Now make it on the wall and see!"
+		start_light_challenge("You said " + guess + ". " + how)
 	else:
-		target_display.type_text(target_display.hint_label, "You said " + guess + ". Now make it in the bowl and see!")
+		if how == "":
+			how = "Now make it in the bowl and see!"
+		target_display.type_text(target_display.hint_label, "You said " + guess + ". " + how)
 
 
 # Put the current level's current target on the sign.
