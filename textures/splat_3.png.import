@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwpq70kne7tnc"
 path.s3tc="res://.godot/imported/splat_3.png-23ea3ef009182601ed141af0c997d398.s3tc.ctex"
+path.etc2="res://.godot/imported/splat_3.png-23ea3ef009182601ed141af0c997d398.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/splat_3.png"
-dest_files=["res://.godot/imported/splat_3.png-23ea3ef009182601ed141af0c997d398.s3tc.ctex"]
+dest_files=["res://.godot/imported/splat_3.png-23ea3ef009182601ed141af0c997d398.s3tc.ctex", "res://.godot/imported/splat_3.png-23ea3ef009182601ed141af0c997d398.etc2.ctex"]
 
 [params]
 

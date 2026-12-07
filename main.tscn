@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/quiz_panel.tscn" id="14_quiz"]
 [ext_resource type="PackedScene" path="res://scenes/pointer_arrow.tscn" id="15_pointer"]
 [ext_resource type="PackedScene" path="res://scenes/light_wall.tscn" id="16_light"]
+[ext_resource type="PackedScene" path="res://scenes/confetti.tscn" id="19_confetti"]
 [ext_resource type="PackedScene" uid="uid://diyu06cw06syv" path="res://addons/godot-xr-tools/player/player_body.tscn" id="17_body"]
 [ext_resource type="PackedScene" uid="uid://bl2nuu3qhlb5k" path="res://addons/godot-xr-tools/functions/movement_direct.tscn" id="18_move"]
 [ext_resource type="PackedScene" uid="uid://b6bk2pj8vbj28" path="res://addons/godot-xr-tools/functions/movement_turn.tscn" id="19_turn"]
@@ -31,7 +32,7 @@ tonemap_mode = 2
 glow_enabled = true
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
-size = Vector3(10, 0.1, 10)
+size = Vector3(10, 1, 10)
 
 [node name="Main" type="Node3D" unique_id=7031118]
 script = ExtResource("1_ig7tw")
@@ -88,7 +89,7 @@ environment = SubResource("Environment_bs02e")
 [node name="LabRoom" parent="." unique_id=1836502252 instance=ExtResource("20_room")]
 
 [node name="Floor" type="StaticBody3D" parent="." unique_id=1485148480]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=664445652]
 shape = SubResource("BoxShape3D_floor")
@@ -155,7 +156,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, -0.77)
 [node name="SignSide" type="Marker3D" parent="." unique_id=2100010943]
 transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -0.65, 1.47, -0.79)
 
-[node name="LevelManager" type="Node" parent="." unique_id=1515337272 node_paths=PackedStringArray("bowl", "target_display", "orbs", "mode_button", "done_button", "quiz_panel", "pointer", "light_wall", "sign_front", "sign_side")]
+[node name="Confetti" parent="." instance=ExtResource("19_confetti")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -0.3)
+
+[node name="LevelManager" type="Node" parent="." unique_id=1515337272 node_paths=PackedStringArray("bowl", "target_display", "orbs", "mode_button", "done_button", "quiz_panel", "pointer", "light_wall", "sign_front", "sign_side", "confetti")]
 script = ExtResource("11_level")
 bowl = NodePath("../Bowl")
 target_display = NodePath("../TargetDisplay")
@@ -167,6 +171,7 @@ pointer = NodePath("../PointerArrow")
 light_wall = NodePath("../LightWall")
 sign_front = NodePath("../SignFront")
 sign_side = NodePath("../SignSide")
+confetti = NodePath("../Confetti")
 
 [node name="ChallengeTimer" type="Timer" parent="LevelManager" unique_id=1735975378]
 one_shot = true

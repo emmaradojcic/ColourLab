@@ -31,6 +31,9 @@ extends Node
 @export var sign_front: Node3D
 @export var sign_side: Node3D
 
+# The confetti that rains down when the player finishes the game.
+@export var confetti: GPUParticles3D
+
 # The score you need to move on to the next colour.
 @export var pass_score: int = 90
 
@@ -493,6 +496,7 @@ func finish_challenge(times_up):
 		target_display.show_level("Challenge complete!")
 	target_display.show_result("Final score: " + str(challenge_total) + " / " + str(most_possible))
 	target_display.show_hint("Thanks for playing Colour Lab!")
+	celebrate_finish()
 
 
 # Switch between paint and light. Paint uses the orbs and the bowl,
@@ -624,8 +628,16 @@ func start_next_level():
 		target_display.show_level("All levels done!")
 		target_display.show_result("You finished every level!")
 		target_display.show_hint("")
+		celebrate_finish()
 		return
 	start_level_intro()
+
+
+# Rain confetti over the table and play the "ta-da" for finishing.
+func celebrate_finish():
+	# restart() fires the one-shot shower from the beginning.
+	confetti.restart()
+	Sound.play(confetti, "res://sounds/success.wav")
 
 
 # Compare the bowl with the target and show a score.

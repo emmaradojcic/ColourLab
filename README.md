@@ -49,6 +49,7 @@ Every level follows the same pattern of **show, try, check**:
 - **Right thumbstick:** snap turn.
 - **Grip:** pick up an orb or a torch. Let go of an orb over the bowl to drop it in.
 - **Buttons:** push them with your hand, like a real button.
+- **No controllers?** Put them down and use your hands. The Quest's hand tracking takes over: make a fist or pinch to pick things up, and push buttons with your whole hand.
 
 **Playing**
 
@@ -97,6 +98,12 @@ Each torch is an XR Tools pickable with a `SpotLight3D` beam. Godot adds overlap
 
 ![Torch beams overlapping on the light wall](images/light_wall.png)
 
+**Hand tracking** (`hand_tracking_bridge.gd`)
+
+The game is built on XR Tools, which only listens to controllers. When the controllers are off, `HandTrackingBridge` reads the Quest's hand tracking joints every frame and pretends to be a controller. It works out which way the hand is pointing from the wrist and knuckle joints and moves the controller's pose there, so the XR Tools hand model lines up with the real hand. A fist or a pinch is sent as the grip input, so grabbing orbs and torches works with no other changes. With hands, the button-pressing zone grows from a small fingertip to the whole hand, because pressing a small button with a tracked fingertip was hard. When the controllers come back, everything goes back to normal.
+
+`Script1.gd` also turns the room so the table is in front of the player when the game starts or the headset is recentred.
+
 **Feel**
 
 - **Tweens:** orbs pop back in after being used, the quiz panel pops up, the sign slides aside in light mode, demo orbs fly in an arc, torches turn to the wall, and the pointer arrow bounces.
@@ -123,6 +130,7 @@ Each torch is an XR Tools pickable with a `SpotLight3D` beam. Godot adds overlap
 | `scripts/pointer_arrow.gd` (`PointerArrow`) | Made for this project |
 | `scripts/haptics.gd` (`Haptics`) | Made for this project |
 | `scripts/sound.gd` (`Sound`) | Made for this project |
+| `scripts/hand_tracking_bridge.gd` (`HandTrackingBridge`) | Made for this project: lets the Quest's hand tracking drive the XR Tools controllers |
 | `shaders/liquid.gdshader` | Made for this project |
 | `scenes/*.tscn` (room, workbench, bowl, orbs, rack, torches, light wall, sign, buttons, quiz panel, arrow) | Made for this project from Godot primitive meshes and materials |
 | `textures/` (wood floor, table, paint splats) | Generated for this project by `tools/make_textures.py` (Python, NumPy and Pillow) |
@@ -131,6 +139,7 @@ Each torch is an XR Tools pickable with a `SpotLight3D` beam. Godot adds overlap
 | `sounds/click.wav` | Generated for this project by `tools/make_click.py` (Python and NumPy) |
 | `tests/test_colour_mixer.*` | Made for this project |
 | [Godot XR Tools](https://github.com/GodotVR/godot-xr-tools) 4.5.1 | Pickables, area buttons, player body, movement and snap turn |
+| [Godot OpenXR Vendors](https://github.com/GodotVR/godot_openxr_vendors) 5.2.0 | Meta Quest support for the Android export |
 | XR Simulator (`addons/xr-simulator`) | Lets the project run on a PC with the keyboard and mouse |
 
 # References
@@ -141,6 +150,8 @@ Each torch is an XR Tools pickable with a `SpotLight3D` beam. Godot adds overlap
 * [Godot docs: GPU particles](https://docs.godotengine.org/en/stable/tutorials/3d/particles/index.html)
 * [Godot docs: Shading language](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html)
 * [Godot docs: ReflectionProbe](https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/reflection_probes.html)
+* [Godot docs: XRHandTracker](https://docs.godotengine.org/en/stable/classes/class_xrhandtracker.html), used for the hand joints
+* [Godot docs: Deploying to Android](https://docs.godotengine.org/en/stable/tutorials/xr/deploying_to_android.html)
 * [Godot docs: Plane.intersects_ray](https://docs.godotengine.org/en/stable/classes/class_plane.html), used to find where a torch beam hits the wall
 * [Additive colour (Wikipedia)](https://en.wikipedia.org/wiki/Additive_color)
 * [Subtractive colour (Wikipedia)](https://en.wikipedia.org/wiki/Subtractive_color)
