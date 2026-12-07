@@ -6,7 +6,7 @@ Student Number: C22369396
 
 Class Group: TU858
 
-Video:
+Video: *(YouTube link goes here)*
 
 # Description of the project
 
@@ -108,11 +108,24 @@ The game is built on XR Tools, which only listens to controllers. When the contr
 
 - **Tweens:** orbs pop back in after being used, the quiz panel pops up, the sign slides aside in light mode, demo orbs fly in an arc, torches turn to the wall, and the pointer arrow bounces.
 - **Typewriter text** on the sign, so the learner reads at a steady pace.
-- **GPU particles:** a splash when an orb hits the liquid and a burst when a colour is made.
+- **GPU particles:** a splash when an orb hits the liquid, a burst when a colour is made, and a shower of rainbow confetti over the table when the learner finishes the game.
 - **A shader** (`liquid.gdshader`) makes the liquid in the bowl swirl and ripple while always showing the exact mixed colour.
 - **Sounds:** every colour plays its own note, so mixing plays a chord, buttons click when pressed, there is a success sound, and a calm music loop plays quietly in the background.
 - **Haptics:** a tick when picking something up, a bump when an orb lands, and a double buzz on success.
 - **Materials:** glossy orbs with a glowing core, a reflection probe so the metal parts reflect the room, and a dark stage so the torch spots stand out.
+
+# Testing
+
+**The colour maths.** `tests/test_colour_mixer.tscn` checks the paint maths against answers I know are right, e.g. cyan + yellow makes green, two yellow + one magenta makes orange, and red + two white makes pink. I ran it every time I changed `colour_mixer.gd`, so a change to the maths could not quietly break a level.
+
+**On the PC.** Most of the building was tested in the XR Simulator, one small step at a time. The keyboard shortcuts (Space, Z/X/C, T, M) and the **Start Level** setting let me jump straight to the part I had just changed instead of playing from the start every time.
+
+**On the Quest.** I deployed the game to a Quest 2 with Godot's one-click Android deploy and played through every level in the headset. My boyfriend also played it as a tester. To see what was going on inside the headset, I read the game's log over USB with `adb logcat`. Testing on the real headset found two problems the simulator could not show:
+
+- **The controllers had flat batteries.** Instead of being stuck, I added hand tracking (`HandTrackingBridge`), so the whole game can be played with bare hands. Fists and pinches pick things up.
+- **Pressing small buttons with a tracked fingertip was hard.** Hand tracking is less precise than a controller, so presses were often missed. I made the whole hand press the buttons when hand tracking is on, and after that pressing worked reliably.
+
+After these fixes, the whole game was played from start to finish on the Quest using hand tracking.
 
 # List of classes/assets in the project
 
@@ -132,7 +145,7 @@ The game is built on XR Tools, which only listens to controllers. When the contr
 | `scripts/sound.gd` (`Sound`) | Made for this project |
 | `scripts/hand_tracking_bridge.gd` (`HandTrackingBridge`) | Made for this project: lets the Quest's hand tracking drive the XR Tools controllers |
 | `shaders/liquid.gdshader` | Made for this project |
-| `scenes/*.tscn` (room, workbench, bowl, orbs, rack, torches, light wall, sign, buttons, quiz panel, arrow) | Made for this project from Godot primitive meshes and materials |
+| `scenes/*.tscn` (room, workbench, bowl, orbs, rack, torches, light wall, sign, buttons, quiz panel, arrow, confetti) | Made for this project from Godot primitive meshes and materials |
 | `textures/` (wood floor, table, paint splats) | Generated for this project by `tools/make_textures.py` (Python, NumPy and Pillow) |
 | `sounds/*.wav` (colour notes, success) | Generated for this project by `tools/make_tones.py` (Python and NumPy) |
 | `sounds/music.wav` | Generated for this project by `tools/make_music.py` (Python and NumPy) |
