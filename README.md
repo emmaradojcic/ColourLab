@@ -6,7 +6,9 @@ Student Number: C22369396
 
 Class Group: TU858
 
-Video: *(YouTube link goes here)*
+Video: https://youtu.be/NS-j_N9kzPM
+
+[![Colour Lab video](https://img.youtube.com/vi/NS-j_N9kzPM/0.jpg)](https://youtu.be/NS-j_N9kzPM)
 
 # Description of the project
 
@@ -120,7 +122,7 @@ The game is built on XR Tools, which only listens to controllers. When the contr
 
 **On the PC.** Most of the building was tested in the XR Simulator, one small step at a time. The keyboard shortcuts (Space, Z/X/C, T, M) and the **Start Level** setting let me jump straight to the part I had just changed instead of playing from the start every time.
 
-**On the Quest.** I deployed the game to a Quest 2 with Godot's one-click Android deploy and played through every level in the headset. My boyfriend also played it as a tester. To see what was going on inside the headset, I read the game's log over USB with `adb logcat`. Testing on the real headset found two problems the simulator could not show:
+**On the Quest.** I deployed the game to a Quest 2 with Godot's one-click Android deploy and played through every level in the headset. My boyfriend, a game designer, also played it as a tester. To see what was going on inside the headset, I read the game's log over USB with `adb logcat`. Testing on the real headset found two problems the simulator could not show:
 
 - **The controllers had flat batteries.** Instead of being stuck, I added hand tracking (`HandTrackingBridge`), so the whole game can be played with bare hands. Fists and pinches pick things up.
 - **Pressing small buttons with a tracked fingertip was hard.** Hand tracking is less precise than a controller, so presses were often missed. I made the whole hand press the buttons when hand tracking is on, and after that pressing worked reliably.

@@ -16,9 +16,9 @@
 [ext_resource type="PackedScene" path="res://scenes/quiz_panel.tscn" id="14_quiz"]
 [ext_resource type="PackedScene" path="res://scenes/pointer_arrow.tscn" id="15_pointer"]
 [ext_resource type="PackedScene" path="res://scenes/light_wall.tscn" id="16_light"]
-[ext_resource type="PackedScene" path="res://scenes/confetti.tscn" id="19_confetti"]
 [ext_resource type="PackedScene" uid="uid://diyu06cw06syv" path="res://addons/godot-xr-tools/player/player_body.tscn" id="17_body"]
 [ext_resource type="PackedScene" uid="uid://bl2nuu3qhlb5k" path="res://addons/godot-xr-tools/functions/movement_direct.tscn" id="18_move"]
+[ext_resource type="PackedScene" path="res://scenes/confetti.tscn" id="19_confetti"]
 [ext_resource type="PackedScene" uid="uid://b6bk2pj8vbj28" path="res://addons/godot-xr-tools/functions/movement_turn.tscn" id="19_turn"]
 [ext_resource type="PackedScene" path="res://scenes/lab_room.tscn" id="20_room"]
 
@@ -156,7 +156,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, -0.77)
 [node name="SignSide" type="Marker3D" parent="." unique_id=2100010943]
 transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -0.65, 1.47, -0.79)
 
-[node name="Confetti" parent="." instance=ExtResource("19_confetti")]
+[node name="Confetti" parent="." unique_id=660119077 instance=ExtResource("19_confetti")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -0.3)
 
 [node name="LevelManager" type="Node" parent="." unique_id=1515337272 node_paths=PackedStringArray("bowl", "target_display", "orbs", "mode_button", "done_button", "quiz_panel", "pointer", "light_wall", "sign_front", "sign_side", "confetti")]
